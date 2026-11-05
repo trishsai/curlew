@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { createSpeech } from '../public/adapters/adapter.js';
 import { corrections, createMemory } from '../public/core/memory.js';
 import { paginate } from '../public/core/pages.js';
+import { createPlayer } from '../public/core/speech.js';
 import { createSession, MAX_PROMPT } from '../public/core/session.js';
 
 const storage = (data = new Map()) => ({ getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v), removeItem: (k) => data.delete(k), data });
@@ -98,4 +99,69 @@ test('speech reports when the device has none', () => {
   speech.speak('hi', { onError: () => { failed = true; } });
   assert.equal(speech.available, false);
   assert.equal(failed, true);
+});
+
+test('follow-up sends earlier turns; dropping context or resetting clears them', async () => {
+  const calls = [];
+  const session = createSession({ ask: async (body) => { calls.push(body); return { answer: `a${calls.length}` }; } });
+  for (let i = 1; i <= 5; i++) {
+    session.receive(`q${i}`);
+    await session.confirm('mock', 'simulator');
+    session.followUp();
+  }
+  assert.deepEqual(calls.at(-1).thread.map((t) => t.q), ['q2', 'q3', 'q4']);
+  assert.equal(calls.at(-1).model, 'simulator');
+  session.dropContext();
+  assert.equal(session.state.thread, undefined);
+  session.receive('fresh');
+  await session.confirm('mock');
+  assert.equal('thread' in calls.at(-1), false);
+  session.reset();
+  assert.deepEqual(session.state, { name: 'idle' });
+});
+
+test('repeated confirmations send once; retry resends the same question', async () => {
+  let count = 0;
+  let fail = true;
+  const session = createSession({ ask: async (body) => { count++; if (fail) throw Object.assign(new Error('No.'), { code: 'network' }); return { answer: body.text }; } });
+  session.receive('once');
+  const sends = [session.confirm('mock'), session.confirm('mock'), session.confirm('mock')];
+  await Promise.all(sends);
+  assert.equal(count, 1);
+  assert.equal(session.state.code, 'network');
+  fail = false;
+  await session.retry();
+  assert.equal(session.state.answer, 'once');
+  session.rewrite();
+  assert.equal(session.state.name, 'reply', 'rewrite only applies while reviewing');
+});
+
+test('read aloud: speaking, stop, replay, and late callbacks ignored', () => {
+  const spoken = [];
+  const speech = { available: true, speak: (text, on) => spoken.push({ text, ...on }), stop() {} };
+  const states = [];
+  const player = createPlayer(speech, (s) => states.push(s));
+  player.play('hello');
+  player.stop();
+  player.play();
+  spoken[0].onEnd(); // from the stopped utterance
+  assert.equal(player.state, 'speaking');
+  spoken[1].onEnd();
+  assert.equal(player.state, 'done');
+  assert.deepEqual(states, ['speaking', 'done', 'speaking', 'done']);
+  player.clear();
+  assert.equal(player.state, 'idle');
+  const none = createPlayer({ available: false });
+  none.play('x');
+  assert.equal(none.state, 'error');
+});
+
+test('deleted history can be restored in place', () => {
+  const memory = createMemory(storage());
+  memory.setSetting('history', true);
+  for (const i of [1, 2, 3]) memory.record({ question: `q${i}` }, i);
+  const [, middle] = memory.history();
+  memory.forget(middle.at);
+  memory.restore(middle);
+  assert.deepEqual(memory.history().map((e) => e.question), ['q3', 'q2', 'q1']);
 });

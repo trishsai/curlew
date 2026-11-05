@@ -4,9 +4,9 @@
 
 ## Assets
 
-- [Logo](../dist/assets/logo.svg): mark plus wordmark, drawn as original single strokes (no font). Adapts to dark backgrounds.
-- [Favicon / mark](../dist/assets/favicon.svg): a head and one long curved bill.
-- [Illustration](../dist/assets/illustration.svg): handwriting, band and lens. It is an illustration, not product UI.
+- [Logo](../shared/brand/logo.svg): mark plus wordmark, drawn as original single strokes (no font). Adapts to dark backgrounds.
+- [Favicon / mark](../shared/brand/favicon.svg): a head and one long curved bill.
+- [Illustration](../shared/brand/illustration.svg): handwriting, band and lens. It is an illustration, not product UI.
 
 Edit `scripts/make-assets.mjs` and re-run it; don't edit the SVGs by hand.
 

@@ -29,7 +29,7 @@ glasses or simulator
 | Corrections are word swaps, suggested at review | Meta's recognizer can't be trained by us. A suggestion can be rejected and is never sent unseen |
 | One browser history entry while busy | Meta's shell calls `history.back()` for Back, so Back returns to the start |
 | No streaming | Answers are three sentences. Add it if measured latency needs it |
-| Brand tokens come from `dist/styles.css` | One source for color, radius and buttons. The lens is always black because the display is additive |
+| Brand tokens come from `shared/tokens.css` | One source for color, radius and buttons. The lens is always black because the display is additive |
 
 ## Adding things
 

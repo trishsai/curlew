@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Curlew</title>
+  <meta name="mrbd-web-app-capable" content="yes">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="shared/brand/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="glasses.css">
+  <link rel="modulepreload" href="client.js">
+  <link rel="modulepreload" href="core/session.js">
+  <link rel="modulepreload" href="core/limits.js">
+  <link rel="modulepreload" href="core/errors.js">
+  <link rel="modulepreload" href="core/pages.js">
+  <link rel="modulepreload" href="core/speech.js">
+  <link rel="modulepreload" href="adapters/webapp.js">
+  <link rel="modulepreload" href="adapters/adapter.js">
+  <link rel="modulepreload" href="providers/mock.js">
+  <script src="glasses.js" type="module"></script>
+</head>
+<body>
+  <main class="lens">
+    <h1 class="sr">Curlew</h1>
+    <header class="bar">
+      <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="21" cy="25" r="9"/><path d="M24 20C40 16 52 28 52 50"/></svg>
+      <p id="where">Curlew</p>
+      <p id="sim-badge" hidden>Simulator</p>
+    </header>
+
+    <section data-screen="pair" hidden>
+      <p class="say">Pair with your computer</p>
+      <p class="note">On your computer, open Curlew, then Device, then Create pairing code.</p>
+      <label class="sr" for="code">Pairing code</label>
+      <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="9" placeholder="8-digit code" data-focus>
+      <p class="note" id="pair-problem" role="alert" hidden></p>
+      <div class="row"><button type="button" class="key primary" id="pair">Pair</button></div>
+    </section>
+
+    <section data-screen="idle" hidden>
+      <p class="context" id="context" hidden></p>
+      <label class="say" for="composer" id="prompt">Ask a question</label>
+      <input id="composer" type="text" maxlength="500" enterkeyhint="done" placeholder="Select to write" data-focus>
+      <div class="row">
+        <button type="button" class="key primary" id="review">Review</button>
+        <button type="button" class="key" id="provider"></button>
+      </div>
+    </section>
+
+    <section data-screen="review" hidden>
+      <p class="label">Send this?</p>
+      <p class="say echo" id="draft"></p>
+      <p class="note" id="destination"></p>
+      <div class="row">
+        <button type="button" class="key primary" id="send" data-focus>Send</button>
+        <button type="button" class="key" id="rewrite">Rewrite</button>
+        <button type="button" class="key" data-new>Cancel</button>
+      </div>
+    </section>
+
+    <section data-screen="sending" hidden>
+      <p class="label echo"></p>
+      <svg class="bird loading waiting" viewBox="8 10 54 46" width="120" height="102" aria-hidden="true"><ellipse class="ripple" cx="52" cy="51" rx="8" ry="3"/><circle class="head" cx="21" cy="25" r="9"/><path class="bill" pathLength="1" d="M24 20C40 16 52 28 52 50"/></svg>
+      <p class="say" id="waiting">Asking</p>
+      <div class="row"><button type="button" class="key" id="cancel" data-focus>Cancel</button></div>
+    </section>
+
+    <section data-screen="reply" hidden>
+      <p class="label echo"></p>
+      <p class="answer" id="answer"></p>
+      <p class="note" id="meta"></p>
+      <div class="row">
+        <button type="button" class="key primary" id="speak" data-focus>Read aloud</button>
+        <button type="button" class="key" id="more">More</button>
+        <button type="button" class="key" id="follow">Follow up</button>
+        <button type="button" class="key" data-new>New</button>
+      </div>
+    </section>
+
+    <section data-screen="error" hidden>
+      <p class="label echo"></p>
+      <p class="say" id="problem"></p>
+      <div class="row">
+        <button type="button" class="key primary" id="retry" data-focus>Retry</button>
+        <button type="button" class="key" id="revise">Edit</button>
+        <button type="button" class="key" data-new>New</button>
+      </div>
+    </section>
+    <p class="sr" id="announce" role="status"></p>
+  </main>
+</body>
+</html>

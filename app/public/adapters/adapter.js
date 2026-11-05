@@ -17,7 +17,8 @@ export function createSpeech(scope = globalThis) {
       const utterance = new Utterance(text);
       utterance.lang = 'en-US';
       utterance.onend = onEnd;
-      utterance.onerror = onError;
+      // Stopping or replacing speech reports an error event in some browsers. That isn't a failure.
+      utterance.onerror = (event) => (event?.error === 'canceled' || event?.error === 'interrupted' ? onEnd() : onError());
       synth.speak(utterance);
     },
     stop() { synth?.cancel(); },
