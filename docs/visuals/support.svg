@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="190" height="44" viewBox="0 0 190 44" role="img" aria-label="Support Curlew">
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#f5fbff"/><stop offset="1" stop-color="#c4e0f5"/></linearGradient>
+ <linearGradient id="icon" x2="1" y2="1"><stop stop-color="#e6edcc"/><stop offset="1" stop-color="#b9ce91"/></linearGradient>
+</defs>
+<rect x="1" y="1" width="188" height="42" rx="21" fill="url(#bg)" stroke="#a4c7df"/>
+<circle cx="23" cy="22" r="15" fill="url(#icon)"/>
+<g fill="none" stroke="#42572b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M16 18h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM28 19h2a3 3 0 0 1 0 6h-2M15 31h15M20 15v-2m5 2v-2"/>
+</g>
+<text x="46" y="27" font-family="Arial, sans-serif" font-size="15" font-weight="600" fill="#234357">Support Curlew</text>
+</svg>

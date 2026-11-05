@@ -108,6 +108,12 @@ The browser test requires Chrome. Set `CHROME` to its executable path if needed.
 
 Bug reports, accessibility improvements, documentation and reproducible hardware results are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before opening an issue or pull request. See [funding setup](docs/funding.md) for sponsorship configuration.
 
+## Support
+
+<img src="docs/visuals/support.svg" alt="Support Curlew" width="190">
+
+Funding link coming soon. In the meantime, [contributions](CONTRIBUTING.md) and hardware test reports help the project grow.
+
 ## License
 
 [MIT](LICENSE) © 2026 Trishanth Ghattamaneni. Third-party names and trademarks belong to their respective owners.
