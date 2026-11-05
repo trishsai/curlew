@@ -11,7 +11,7 @@ const scripts = ['app/public', 'app/src', 'shared', 'site', 'studio/public', 'st
   .filter((f) => /\.(m?js)$/.test(f) && !/(^|\/)\._/.test(f));
 for (const file of scripts) execFileSync(process.execPath, ['--check', file]);
 
-const PAGES = { 'site/index.html': ['site', '.'], 'app/public/index.html': ['app/public', '.'], 'app/public/glasses.html': ['app/public', '.'], 'studio/public/index.html': ['studio/public', '.'] };
+const PAGES = { 'site/index.html': ['site', '.'], 'site/404.html': ['site', '.'], 'app/public/index.html': ['app/public', '.'], 'app/public/glasses.html': ['app/public', '.'], 'studio/public/index.html': ['studio/public', '.'] };
 for (const [page, roots] of Object.entries(PAGES)) {
   const html = read(page);
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);

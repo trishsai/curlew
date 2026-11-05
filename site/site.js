@@ -197,7 +197,7 @@ const PROVIDERS = {
   simulated: ['Simulated reply', 'Free', 'A canned reply, clearly labelled. No AI and no network, so you can try the whole flow.',
     [['Needs', 'Nothing'], ['Runs', 'In the page'], ['Setup', 'None. It is the default.']]],
   ollama: ['Ollama', 'Free, on your computer', 'A local model. Your question never leaves the machine. Cloud models are filtered out.',
-    [['Needs', ['Ollama, about 8 GB of memory, a 7 GB download']], ['Setup', ['Install Ollama, then ', code('ollama pull gemma4:e2b')]], ['Runs', 'Desktop app, or the web app with Ollama’s origin allowed']]],
+    [['Needs', ['Ollama, about 8 GB of memory, a download of up to 7.5 GB']], ['Setup', ['Install Ollama, then ', code('ollama pull gemma4:e2b')]], ['Runs', 'Desktop app, or the web app with Ollama’s origin allowed']]],
   chatgpt: ['ChatGPT plan', 'Uses your Plus or Pro limits', 'OpenAI’s “Sign in with ChatGPT” preview for locally run apps. Built, not yet tested with a real account.',
     [['Needs', 'A ChatGPT Plus or Pro plan'], ['Setup', 'Providers › Continue with ChatGPT, in the app on your computer'], ['Runs', 'Only locally. Plan credentials are never sent to a hosted server.']]],
   openai: ['OpenAI API', 'Pay per use', 'Billed to your OpenAI API account. A ChatGPT plan does not cover it.',

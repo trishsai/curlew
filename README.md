@@ -3,9 +3,9 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-0b6b68" alt="MIT License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2f46b4" alt="MIT License"></a>
   <a href="https://github.com/trishsai/curlew/actions/workflows/checks.yml"><img src="https://github.com/trishsai/curlew/actions/workflows/checks.yml/badge.svg" alt="Checks"></a>
-  <img src="https://img.shields.io/badge/Status-Prototype-d4a34c" alt="Prototype">
+  <img src="https://img.shields.io/badge/Status-Prototype-6a5ea8" alt="Prototype">
 </p>
 
 <p align="center">
@@ -25,6 +25,17 @@ Curlew explores a quieter way to ask AI a question. The intended experience is t
 The repository holds the app (with a simulator and provider adapters), a public website, a private dashboard for the project owner, and research and validation plans. **Real glasses and band integration has not been tested.** The default reply is simulated. Real replies come from a free local model (Ollama), a ChatGPT plan (preview, not yet tested with a real account) or a billed OpenAI or Claude API key.
 
 Curlew is independent and is not affiliated with Meta or Ray-Ban.
+
+It is for people who want to ask something without speaking or reaching for a phone: in a library, on a train, or in the middle of a conversation. Today that is a browser prototype; on glasses it is still a goal.
+
+## Features
+
+- Write or type a question, check it, and send it only when you confirm.
+- Read the answer, or have the browser read it aloud.
+- Optional history and word corrections, off by default and kept in your browser.
+- Pair a phone or computer to hear answers asked on another device, with signed requests and limits.
+- A 600 × 600 view and a simulator that stands in for the glasses and band.
+- Adapters for Ollama, a ChatGPT plan, and the OpenAI and Claude APIs, each tested against stand-in responses only.
 
 ## Quick start
 
@@ -67,32 +78,19 @@ The simulator supplies sample text and keyboard gestures. The app can suggest co
 
 ## Screenshots
 
-| Local app simulator | Glasses-sized preview |
-| --- | --- |
-| <img src="docs/visuals/reply.png" alt="Local simulator showing a sample answer and controls"> | <img src="docs/visuals/glasses.png" alt="Simulated 600 by 600 display with a sample reply" width="300"> |
-
-<details>
-<summary>Website preview</summary>
-
-<img src="docs/visuals/website.png" alt="Curlew project website on desktop" width="900">
-
-</details>
-
-Screenshots show the local simulator and website. They were not captured on physical glasses.
-
-## Experience
-
-| 01 · Write | 02 · Review | 03 · Listen |
+| Ask, then read or hear | Glasses-sized view (600 × 600) | Phone |
 | --- | --- | --- |
-| Enter a question using the system composer or simulator. | Check the recognized text before sending. | Read the answer or use speech synthesis. |
+| <img src="docs/visuals/reply.png" alt="Curlew on a computer showing a short simulated answer with a read-aloud control" width="520"> | <img src="docs/visuals/glasses.png" alt="The 600 by 600 glasses view with a simulated reply and three buttons" width="240"> | <img src="docs/visuals/mobile.png" alt="The same answer on a phone-width screen" width="180"> |
 
 <details>
-<summary>More interface previews</summary>
+<summary>Review step and public website</summary>
 
-<img src="docs/visuals/review.png" alt="Question review in the local simulator" width="640">
-<img src="docs/visuals/mobile.png" alt="Responsive mobile simulator layout" width="320">
+<img src="docs/visuals/review.png" alt="The question shown for checking before it is sent" width="760">
+<img src="docs/visuals/website.png" alt="The Curlew public website on a desktop screen" width="760">
 
 </details>
+
+All captured from the running app and website with simulated replies, not from physical glasses.
 
 ## Project map
 
@@ -122,17 +120,11 @@ node scripts/check.mjs
 node site/test/e2e.mjs
 ```
 
-The browser test requires Chrome. Set `CHROME` to its executable path if needed. Provider tests use fake responses and incur no API charges.
+The browser tests require Chrome. CI runs the checks, the build and the unit tests; the browser tests are run locally. Set `CHROME` to its executable path if needed. Provider tests use fake responses and incur no API charges.
 
 ## Contributing
 
-Bug reports, accessibility improvements, documentation and reproducible hardware results are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before opening an issue or pull request. See [funding setup](docs/funding.md) for sponsorship configuration.
-
-## Support
-
-<img src="docs/visuals/support.svg" alt="Support Curlew" width="190">
-
-Funding link coming soon. In the meantime, [contributions](CONTRIBUTING.md) and hardware test reports help the project grow.
+Bug reports, accessibility improvements, documentation and reproducible hardware results are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before opening an issue or pull request. 
 
 ## License
 
