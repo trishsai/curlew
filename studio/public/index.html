@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Curlew Studio</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#7d8fd4">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1420">
+  <link rel="icon" href="shared/brand/favicon.svg" type="image/svg+xml">
+  <script src="shared/theme-boot.js"></script>
+  <link rel="stylesheet" href="shared/tokens.css">
+  <link rel="stylesheet" href="shared/components.css">
+  <link rel="stylesheet" href="shared/sky.css">
+  <link rel="stylesheet" href="studio.css">
+  <script src="studio.js" type="module"></script>
+</head>
+<body>
+  <div class="sky soft" aria-hidden="true"></div>
+  <svg xmlns="http://www.w3.org/2000/svg" hidden>
+    <symbol id="i-today" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></symbol>
+    <symbol id="i-tasks" viewBox="0 0 24 24"><path d="m4 7 1.5 1.5L8.5 5.5M4 16l1.5 1.5 3-3M12 7h8M12 16h8"/></symbol>
+    <symbol id="i-road" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/></symbol>
+    <symbol id="i-log" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+    <symbol id="i-bug" viewBox="0 0 24 24"><rect x="8" y="8" width="8" height="12" rx="4"/><path d="M12 8V5M9 5l1 1.5M15 5l-1 1.5M4 10l4 2M20 10l-4 2M4 19l4-3M20 19l-4-3M3.5 14.5H8M20.5 14.5H16"/></symbol>
+    <symbol id="i-research" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></symbol>
+    <symbol id="i-hardware" viewBox="0 0 24 24"><path d="M3 11.5 5 6h2.5M21 11.5 19 6h-2.5M3 12h7v2.5a3.5 3.5 0 0 1-7 0zM14 12h7v2.5a3.5 3.5 0 0 1-7 0zM10 13c1.2-1 2.8-1 4 0"/></symbol>
+    <symbol id="i-idea" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 3.5 10.9c-.6.5-1 1.2-1 2V16h-5v-.1c0-.8-.4-1.5-1-2A6 6 0 0 1 12 3z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="m7 14 5-5 5 5"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="m10 7 5 5-5 5"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><path stroke-width="3.2" d="M5 12h.01M12 12h.01M19 12h.01"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4M6 5h11l-2 3.5 2 3.5H6"/></symbol>
+  </svg>
+
+  <div class="boot" id="boot" role="status">
+    <svg class="bird loading" viewBox="8 10 54 46" width="56" height="48" aria-hidden="true"><ellipse class="ripple" cx="52" cy="51" rx="8" ry="3"/><circle class="head" cx="21" cy="25" r="9"/><path class="bill" pathLength="1" d="M24 20C40 16 52 28 52 50"/></svg>
+    <span>Opening the studio</span>
+  </div>
+  <noscript><p class="gate">Curlew Studio needs JavaScript.</p></noscript>
+
+  <main class="gate" id="gate" hidden>
+    <form id="login" class="gate-card glass">
+      <canvas class="gate-clasp" id="gate-clasp" role="img" aria-label="A wristband clasp reflecting the evening sky"></canvas>
+      <h1>Curlew Studio</h1>
+      <p>The private workspace for this project. Owner only.</p>
+      <label for="password">Password</label>
+      <input class="field" id="password" name="password" type="password" autocomplete="current-password" required>
+      <!-- Lets password managers file the entry. -->
+      <input type="text" name="username" value="owner" autocomplete="username" class="sr" tabindex="-1" aria-hidden="true" readonly>
+      <p class="gate-problem" id="gate-problem" role="alert" hidden></p>
+      <button class="btn primary large" type="submit">Sign in</button>
+    </form>
+  </main>
+
+  <div id="workspace" hidden>
+    <a class="skip" href="#panel">Skip to content</a>
+    <aside class="side glass">
+      <p class="brand"><img src="shared/brand/favicon.svg" alt="" width="30" height="30"><span class="label">Studio</span></p>
+      <button type="button" class="btn primary side-new" data-new popovertarget="new-pop" aria-haspopup="dialog" data-tip="New · N"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="label">New</span></button>
+      <button type="button" class="side-search" id="search-open" data-tip="Search · ⌘K"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="label">Search</span></button>
+      <nav aria-label="Views" data-glide data-dock="y">
+        <a href="#today" data-view="today" data-tip="Today · 1"><svg class="icon" aria-hidden="true"><use href="#i-today"/></svg><span class="label">Today</span></a>
+        <a href="#tasks" data-view="tasks" data-tip="Tasks · 2"><svg class="icon" aria-hidden="true"><use href="#i-tasks"/></svg><span class="label">Tasks</span><span class="n" data-count="open"></span></a>
+        <a href="#roadmap" data-view="roadmap" data-tip="Roadmap · 3"><svg class="icon" aria-hidden="true"><use href="#i-road"/></svg><span class="label">Roadmap</span></a>
+        <a href="#changelog" data-view="changelog" data-tip="Changelog · 4"><svg class="icon" aria-hidden="true"><use href="#i-log"/></svg><span class="label">Changelog</span></a>
+        <a href="#public" data-view="public" data-tip="Public view · 5"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg><span class="label">Public view</span></a>
+      </nav>
+      <nav aria-label="Collections" class="collections" data-glide data-dock="y">
+        <a href="#bugs" data-view="bugs" data-tip="Bugs"><svg class="icon" aria-hidden="true"><use href="#i-bug"/></svg><span class="label">Bugs</span><span class="n" data-count="bug"></span></a>
+        <a href="#research" data-view="research" data-tip="Research"><svg class="icon" aria-hidden="true"><use href="#i-research"/></svg><span class="label">Research</span><span class="n" data-count="research"></span></a>
+        <a href="#hardware" data-view="hardware" data-tip="Hardware tests"><svg class="icon" aria-hidden="true"><use href="#i-hardware"/></svg><span class="label">Hardware tests</span><span class="n" data-count="hardware"></span></a>
+        <a href="#ideas" data-view="ideas" data-tip="Ideas"><svg class="icon" aria-hidden="true"><use href="#i-idea"/></svg><span class="label">Ideas</span><span class="n" data-count="idea"></span></a>
+      </nav>
+      <p class="saved" id="saved" role="status"></p>
+      <button type="button" class="owner" data-menu="owner" popovertarget="act-pop" aria-haspopup="menu" data-tip="Owner and settings"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span class="label">Owner</span></button>
+      <i class="mark" id="dock-mark" aria-hidden="true"></i>
+    </aside>
+    <main id="panel" tabindex="-1"></main>
+    <nav class="tabbar glass" aria-label="Views" data-glide>
+      <a href="#today" data-view="today"><svg class="icon" aria-hidden="true"><use href="#i-today"/></svg>Today</a>
+      <a href="#tasks" data-view="tasks"><svg class="icon" aria-hidden="true"><use href="#i-tasks"/></svg>Tasks</a>
+      <button type="button" class="tab-new" data-new popovertarget="new-pop" aria-label="New item" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+      <a href="#roadmap" data-view="roadmap"><svg class="icon" aria-hidden="true"><use href="#i-road"/></svg>Roadmap</a>
+      <button type="button" data-menu="more" popovertarget="act-pop" aria-haspopup="menu"><svg class="icon" aria-hidden="true"><use href="#i-dots"/></svg>More</button>
+    </nav>
+  </div>
+
+  <div class="pop new" id="new-pop" popover data-over role="dialog" aria-label="New item">
+    <form id="new-form">
+      <input class="field" id="new-title" maxlength="160" placeholder="What needs doing?" aria-label="Title" autocomplete="off">
+      <div class="new-row">
+        <label>Type<select class="field" id="new-type"></select></label>
+        <label>Milestone<select class="field" id="new-milestone"></select></label>
+      </div>
+      <div class="new-row end"><span class="hint">Private until you publish it</span><button type="submit" class="btn primary small">Add</button></div>
+    </form>
+  </div>
+  <div class="pop" id="act-pop" popover role="menu" aria-label="Actions"></div>
+  <input type="file" id="import-file" accept="application/json,.json" hidden>
+
+  <dialog class="palette" id="palette" aria-label="Search and commands">
+    <input class="palette-input" id="palette-input" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" placeholder="Search tasks, or type a command" autocomplete="off">
+    <ul id="palette-list" role="listbox" aria-label="Results"></ul>
+  </dialog>
+  <dialog class="dialog keys" id="keys" aria-labelledby="keys-title">
+    <h2 id="keys-title">Keyboard shortcuts</h2>
+    <dl>
+      <dt><kbd>N</kbd></dt><dd>New item</dd>
+      <dt><kbd>/</kbd> <kbd>⌘K</kbd></dt><dd>Search and commands</dd>
+      <dt><kbd>1</kbd> – <kbd>5</kbd></dt><dd>Today, Tasks, Roadmap, Changelog, Public view</dd>
+      <dt><kbd>⌘Z</kbd></dt><dd>Undo the last change</dd>
+      <dt><kbd>?</kbd></dt><dd>This list</dd>
+    </dl>
+    <form method="dialog" class="dialog-actions"><button class="btn" autofocus>Close</button></form>
+  </dialog>
+  <dialog class="drawer" id="editor" aria-labelledby="editor-title"></dialog>
+  <dialog class="dialog" id="confirm" aria-labelledby="confirm-title">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-text"></p>
+    <form method="dialog" class="dialog-actions">
+      <button class="btn" value="no" autofocus>Cancel</button>
+      <button class="btn danger" value="yes" id="confirm-yes"></button>
+    </form>
+  </dialog>
+</body>
+</html>

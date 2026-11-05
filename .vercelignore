@@ -2,6 +2,9 @@
 **/._*
 .env*
 .git
-app
+.github
+.DS_Store
+dist
 docs
-scripts
+app
+studio

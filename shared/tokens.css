@@ -1,0 +1,104 @@
+/* "Blue hour": a hazy evening sky with pearl light on metal. Every page loads this file first.
+   Colors are roles, not values: components use only the names.
+   Breakpoints (media queries can't read variables): 640px phone, 960px tablet, 1200px desktop.
+   The glasses page sets its own values in app/public/glasses.css. */
+@property --sheen { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --spin { syntax: "<angle>"; inherits: false; initial-value: 210deg; }
+
+:root {
+  color-scheme: light dark;
+
+  /* Cool throughout: sky blue, ice, periwinkle, with rose kept for accents. No amber, cream or peach.
+     Dark is its own palette of blue-gray and charcoal, not the light one dimmed. */
+  --bg: light-dark(#cbd8f4, #0b1019);
+  --surface: light-dark(rgb(255 255 255 / 0.74), rgb(23 31 47 / 0.66));
+  --surface-2: light-dark(rgb(52 82 168 / 0.085), rgb(166 194 240 / 0.09));
+  --surface-solid: light-dark(#f8faff, #151c2b);
+  --ink: light-dark(#131a36, #edf2fb);
+  --muted: light-dark(#434b70, #a9b5cb);
+  --line: light-dark(rgb(30 54 128 / 0.13), rgb(182 206 245 / 0.13));
+  --line-strong: light-dark(#6f78a2, #6a7894);
+  --accent: light-dark(#2f46b4, #a5c3ff);
+  --accent-hover: light-dark(#243795, #c6d9ff);
+  --on-accent: light-dark(#ffffff, #0d1526);
+  --accent-soft: light-dark(rgb(74 108 226 / 0.13), rgb(128 170 255 / 0.17));
+  --focus: light-dark(#2f46b4, #a5c3ff);
+  --ok: light-dark(#05605a, #8fe3d6);
+  --ok-bg: light-dark(#d8f0f1, rgb(50 190 180 / 0.16));
+  --warn: light-dark(#7b2b6c, #efb6e6);
+  --warn-bg: light-dark(#f5e3f4, rgb(198 96 186 / 0.18));
+  --bad: light-dark(#98213f, #ffacbc);
+  --bad-bg: light-dark(#fde3ea, rgb(236 84 122 / 0.18));
+
+  /* The light itself, running ice blue to periwinkle to rose. Pearl carries dark ink in both themes. */
+  --sky-blue: #78b0ff;
+  --violet: #a6a4ff;
+  --pink: #f293bb;
+  --pearl: linear-gradient(112deg, light-dark(#d5ecff, #bcd9ff) 0%, light-dark(#dde2ff, #c5cbfb) 40%, light-dark(#ecdcf8, #d8c6f0) 72%, light-dark(#fadbe9, #edc3da) 100%);
+  --pearl-ink: #121a36;
+  --iris: conic-gradient(from var(--spin), #8fc8ff, #a9b2ff, #c8a8f6, #f29fc2, #bfe8ff, #8fc8ff);
+
+  /* The display lens: always dusk, in either theme. */
+  --lens: #101634;
+  --lens-ink: #f3f6ff;
+  --lens-muted: #b3bde4;
+  --glow: #f7b4d0;
+
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-xs: 0.6875rem;
+  --text-s: 0.75rem;
+  --text-m: 0.875rem;
+  --text-l: 1rem;
+  --text-xl: 1.1875rem;
+  --text-2xl: clamp(1.375rem, 2.2vw, 1.75rem);
+  --text-display: clamp(2.125rem, 4.4vw, 3.375rem);
+
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+  --s8: 4.5rem;
+  --s9: 7rem;
+
+  --r-s: 8px;
+  --r-m: 12px;
+  --r-l: 16px;
+  --r-xl: 22px;
+  --r-round: 999px;
+
+  --control: 34px;
+
+  --glass: blur(22px) saturate(160%);
+  --shadow-1: inset 0 1px 0 light-dark(rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.07)), 0 0 0 1px light-dark(rgb(255 255 255 / 0.5), rgb(182 206 245 / 0.11)), 0 10px 30px -14px light-dark(rgb(32 36 100 / 0.32), rgb(0 0 10 / 0.6));
+  --shadow-pop: inset 0 1px 0 light-dark(#fff, rgb(255 255 255 / 0.12)), 0 0 0 1px light-dark(rgb(40 46 120 / 0.12), rgb(200 204 255 / 0.18)), 0 8px 20px light-dark(rgb(32 36 100 / 0.16), rgb(0 0 10 / 0.4)), 0 28px 60px -12px light-dark(rgb(32 36 100 / 0.3), rgb(0 0 10 / 0.6));
+
+  --d-press: 110ms;
+  --d-hover: 180ms;
+  --d-exit: 140ms;
+  --d-pop: 220ms;
+  --d-view: 320ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* A lively spring with one small overshoot, sampled. */
+  --ease-bounce: linear(0, 0.018, 0.07, 0.151, 0.254, 0.37, 0.491, 0.61, 0.72, 0.818, 0.901, 0.968, 1.019, 1.055, 1.077, 1.088, 1.089, 1.083, 1.073, 1.06, 1.046, 1.032, 1.02, 1.01, 1.001, 0.996, 0.992, 0.99, 0.99, 0.991, 0.993, 0.995, 0.997, 0.999, 1);
+  /* A critically damped spring, sampled. Used for selection indicators. */
+  --ease-spring: linear(0, 0.012, 0.044, 0.091, 0.148, 0.212, 0.28, 0.35, 0.42, 0.488, 0.553, 0.614, 0.67, 0.722, 0.768, 0.81, 0.847, 0.878, 0.906, 0.929, 0.948, 0.963, 0.975, 0.985, 0.991, 0.996, 0.998, 1);
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+/* Fingers get full-size targets. */
+@media (pointer: coarse) { :root { --control: 44px; } }
+
+@media (prefers-contrast: more) {
+  :root { --surface: var(--surface-solid); --muted: var(--ink); --line: var(--line-strong); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root { --surface: var(--surface-solid); --glass: none; }
+}
