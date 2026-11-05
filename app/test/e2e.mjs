@@ -2,9 +2,17 @@
 // Run: npm run e2e [screenshot-folder]
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
+import { Readable } from 'node:stream';
 import { launch } from '../../scripts/browser.mjs';
+import { hashPassword } from '../../studio/lib/auth.js';
+import { Conflict } from '../../studio/lib/store.js';
 import { createChatGPT } from '../src/chatgpt/auth.mjs';
+import { sign } from '../public/core/sign.js';
+import { serveStatic } from '../src/http.mjs';
+import { createHosted } from '../src/link/hosted.mjs';
+import { cachedLinkStore } from '../src/link/store.mjs';
 import { createChatGPTProvider } from '../src/providers/chatgpt.mjs';
 import { providers as base } from '../src/providers/index.mjs';
 import { createRelay } from '../src/relay/relay.mjs';
@@ -22,7 +30,33 @@ const chatgpt = createChatGPT({ store });
 const providers = { mock: base.mock, ollama: base.ollama, chatgpt: createChatGPTProvider(chatgpt), openai: base.openai, anthropic: base.anthropic };
 const relay = createRelay({ store, providers, env });
 const app = createApp({ providers, env, chatgpt, relay });
-for (const server of [relay.server, app]) await new Promise((r) => server.listen(0, '127.0.0.1', r));
+
+// The hosted link as Vercel would run it, with the document held in memory instead of Blob storage.
+const PASSWORD = 'e2e only, not a real password';
+let saved = null;
+let tag = 0;
+const link = createHosted({
+  store: cachedLinkStore({
+    read: async () => saved && { data: structuredClone(saved), etag: String(tag) },
+    write: async (data, etag) => {
+      if ((saved ? String(tag) : null) !== etag) throw new Conflict();
+      saved = structuredClone(data);
+      tag += 1;
+    },
+  }),
+  env: { CURLEW_OWNER_HASH: await hashPassword(PASSWORD), CURLEW_SESSION_SECRET: 'e2e'.repeat(12) },
+  providers: { mock: base.mock },
+});
+const hostedServer = createServer(async (req, res) => {
+  if (!req.url.startsWith('/api/')) return serveStatic(res, new URL(req.url, 'http://localhost').pathname);
+  const response = await link(new Request(`http://${req.headers.host}${req.url}`, {
+    method: req.method, headers: req.headers, ...(req.method === 'GET' ? {} : { body: Readable.toWeb(req), duplex: 'half' }),
+  }));
+  res.writeHead(response.status, Object.fromEntries(response.headers));
+  res.end(await response.text());
+});
+
+for (const server of [relay.server, app, hostedServer]) await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const url = `http://127.0.0.1:${app.address().port}/`;
 
 const browser = await launch();
@@ -272,6 +306,8 @@ try {
   };
   await sleep(300);
   await fits('idle');
+  assert.equal(await text('#ready-text'), 'Ready. Replies are simulated.');
+  assert.equal(await js(`__spoken.length`), 0, 'nothing is spoken on open');
   await shot('glasses-idle');
   await js(`{ const f = document.getElementById('composer'); f.focus(); f.value = 'what is a curlew?'; f.dispatchEvent(new Event('change')); }`); // what the system composer does
   await screen('review');
@@ -281,6 +317,10 @@ try {
   await screen('reply');
   await sleep(300);
   await fits('reply');
+  assert.match(await js(`__spoken.at(-1)`), /curlew/i, 'the answer is read aloud');
+  assert.equal(await text('#speak'), 'Stop');
+  await js(`__utterance.onstart(); __utterance.onend()`);
+  assert.equal(await text('#speak'), 'Replay');
   await shot('glasses-reply');
   await press('ArrowRight');
   await until(`document.activeElement.id === 'follow'`);
@@ -290,8 +330,84 @@ try {
   await js(`history.back()`);
   await until(`document.getElementById('context').hidden && document.querySelector('[data-screen="idle"]').hidden === false`, 'Back clears the thread');
 
-  step('a device pairs with the relay and asks through it');
+  step('voice can be turned off, and a browser that holds speech back asks for a press');
+  await click('#voice');
+  assert.equal(await text('#voice'), 'Voice off');
+  await js(`__spoken.length = 0; { const f = document.getElementById('composer'); f.focus(); f.value = 'why orange moon?'; f.dispatchEvent(new Event('change')); }`);
+  await screen('review');
+  await press('Enter');
+  await screen('reply');
+  assert.equal(await js(`__spoken.length`), 0);
+  await click('#speak');
+  await until(`document.getElementById('speak').textContent === 'Play'`, 'held-back speech is noticed');
+  assert.match(await text('#meta'), /Select Play/);
+  await click('[data-screen="reply"] [data-new]');
+  await screen('idle');
+  await click('#voice');
+
+  step('simulated question to speech: glasses ask, the paired phone hears the answer');
   const relayUrl = `http://127.0.0.1:${relay.server.address().port}`;
+  const askAs = async (device, base, question) => {
+    const [time, nonce] = [String(Date.now()), crypto.randomUUID()];
+    const body = JSON.stringify({ provider: 'mock', text: question, consent: true });
+    const signature = await sign(device.secret, { method: 'POST', path: '/api/ask', time, nonce, body });
+    const response = await fetch(`${base}/api/ask`, { method: 'POST', body, headers: { 'content-type': 'application/json', 'x-curlew-device': device.deviceId, 'x-curlew-time': time, 'x-curlew-nonce': nonce, 'x-curlew-signature': signature } });
+    return response.json();
+  };
+  await size(390, 844);
+  await goto(`${relayUrl}/#/listen`);
+  await until(`/Pair this device/.test(document.querySelector('[data-view="listen"]').textContent)`, 'listening needs pairing');
+  await shot('listen-unpaired');
+  await js(`location.hash = '#/device'`);
+  await view('device');
+  await until(`document.querySelector('[data-view="device"] input[inputmode="numeric"]')`);
+  await js(`document.querySelector('[data-view="device"] input[inputmode="numeric"]').value = '${relay.startPairing().code}'`);
+  await click('[data-view="device"] form button[type="submit"]');
+  await until(`/Hear answers here/.test(document.querySelector('[data-view="device"]').textContent)`, 'phone paired');
+  await js(`location.hash = '#/listen'`);
+  await view('listen');
+  await click('[data-view="listen"] .actions .btn');
+  await until(`document.querySelector('.listen-state').dataset.state === 'on'`, 'listening');
+  await js(`__utterance?.onend?.()`);
+  const glassesDevice = await (await fetch(`${relayUrl}/api/pair`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: relay.startPairing().code, name: 'Glasses' }) })).json();
+  const asked = await askAs(glassesDevice, relayUrl, 'why orange moon?');
+  assert.equal(asked.delivered, true);
+  await until(`/orange/.test(document.querySelector('.listen-lens .answer').textContent)`, 'the answer arrives');
+  await until(`__spoken.at(-1) === ${JSON.stringify(asked.answer)}`, 'and is read aloud');
+  assert.match(await text('.listen-lens .lens-meta'), /From Glasses/);
+  await js(`__utterance.onstart()`);
+  await sleep(200);
+  await noOverflow('listen at 390px');
+  await shot('listen-answer', { full: true });
+  await click('[data-view="listen"] .actions .btn'); // stop
+  await until(`document.querySelector('.listen-state').dataset.state === 'off'`);
+  for (const d of await relay.devices()) await relay.revoke(d.id);
+  await js(`localStorage.removeItem('curlew.relay')`);
+
+  step('hosted link: owner signs in, pairs this phone, and makes a code for the glasses');
+  const hostedUrl = `http://127.0.0.1:${hostedServer.address().port}`;
+  await goto(`${hostedUrl}/glasses.html`);
+  await screen('idle');
+  assert.equal(await js(`document.getElementById('connect').hidden`), false, 'unpaired visitors are offered pairing');
+  await goto(`${hostedUrl}/#/device`);
+  await view('device');
+  await until(`document.querySelector('[data-view="device"] input[type="password"]')`);
+  await click('[data-view="device"] input[type="password"]');
+  await type(PASSWORD);
+  await press('Enter');
+  await until(`/Pair this device/.test(document.querySelector('[data-view="device"]').textContent)`, 'signed in');
+  await js(`[...document.querySelectorAll('[data-view="device"] button')].find((b) => b.textContent === 'Pair this device').click()`);
+  await until(`/Paired with your Curlew link/.test(document.querySelector('[data-view="device"]').textContent)`);
+  await until(`/Create pairing code/.test(document.querySelector('[data-view="device"]').textContent)`);
+  await js(`[...document.querySelectorAll('[data-view="device"] button')].find((b) => b.textContent === 'Create pairing code').click()`);
+  await until(`document.querySelector('.pairing-code')`);
+  const hostedCode = (await text('.pairing-code')).replace(/\D/g, '');
+  await until(`/this one/.test(document.querySelector('[data-view="device"]').textContent)`, 'this device is listed');
+  await noOverflow('hosted device page at 390px');
+  await shot('device-hosted', { full: true });
+
+  step('relay glasses pairing');
+  await size(600, 600, false);
   await goto(`${relayUrl}/glasses.html`);
   await screen('pair');
   await fits('pair');
@@ -300,7 +416,7 @@ try {
   await click('#pair');
   await until(`/not right|No pairing/.test(document.getElementById('pair-problem').textContent)`);
   browser.errors.length = 0; // the wrong code above is meant to be refused
-  await js(`document.getElementById('code').value = '${code}'`);
+  await js(`document.getElementById('code').value = '${relay.startPairing().code}'`);
   await click('#pair');
   await screen('idle');
   await js(`{ const f = document.getElementById('composer'); f.value = 'why orange moon?'; f.dispatchEvent(new Event('change')); }`);
@@ -308,12 +424,29 @@ try {
   await click('#send');
   await screen('reply');
   assert.match(await text('#answer'), /orange/);
+  await js(`__utterance?.onend?.()`);
   assert.equal((await relay.devices()).length, 1);
   const [device] = await relay.devices();
   await relay.revoke(device.id);
   await goto(`${relayUrl}/glasses.html`);
   await screen('pair');
   browser.errors.splice(0, browser.errors.length, ...browser.errors.filter((e) => !/401/.test(e))); // the refusal is the point
+
+  step('hosted glasses pair with the owner’s code');
+  await goto(`${hostedUrl}/glasses.html`);
+  await screen('idle');
+  await js(`localStorage.removeItem('curlew.relay')`);
+  await goto(`${hostedUrl}/glasses.html`);
+  await screen('idle');
+  await click('#connect');
+  await screen('pair');
+  await fits('hosted pair');
+  await shot('glasses-connect');
+  await js(`document.getElementById('code').value = '${hostedCode}'`);
+  await click('#pair');
+  await screen('idle');
+  await until(`document.getElementById('connect').hidden && !document.getElementById('provider').hidden`);
+  await fits('hosted idle');
 
   assert.deepEqual(browser.errors, [], 'no console errors');
   failed = false;
@@ -324,7 +457,7 @@ try {
   await shot('failure').catch(() => {});
 } finally {
   await browser.close();
-  for (const server of [app, relay.server]) { server.closeAllConnections(); server.close(); }
+  for (const server of [app, relay.server, hostedServer]) { server.closeAllConnections(); server.close(); }
   rmSync(dir, { recursive: true, force: true });
   process.exit(failed ? 1 : 0);
 }
