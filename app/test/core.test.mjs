@@ -165,3 +165,12 @@ test('deleted history can be restored in place', () => {
   memory.restore(middle);
   assert.deepEqual(memory.history().map((e) => e.question), ['q3', 'q2', 'q1']);
 });
+
+test('the simulator does sums, conversions and a few facts, and says so when it does not know', async () => {
+  const { reply } = await import('../public/providers/mock.js');
+  for (const [q, a] of [['what is 18% of 64?', '11.52.'], ['12 x 12', '144.'], ['7 / 0', 'Nothing can be divided by zero.'], ['0.1 + 0.2', '0.3.'], ['1,200 + 34?', '1,234.'], ['72 f to c', '22.22 °C.'], ['convert 5 miles to km', '5 miles is about 8.05 kilometers.'], ['1 foot in meters', '1 foot is about 0.3 meters.'], ['capital of japan?', 'Tokyo.']]) assert.equal(reply(q), a, q);
+  assert.match(reply('why orange moon?'), /orange/);
+  assert.match(reply('5 miles to kg'), /doesn’t know/);
+  assert.match(reply('who won the game last night?'), /real provider/);
+  assert.match(reply('constructor to kg'), /doesn’t know/);
+});
