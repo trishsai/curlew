@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="title desc">
+<title id="title">Curlew — Ask without saying a word</title>
+<desc id="desc">A brand illustration showing a handwritten question and a short response on a display lens.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#10292f"/><stop offset="1" stop-color="#071417"/></linearGradient>
+ <linearGradient id="card" x2="1" y2="1"><stop stop-color="#203d43"/><stop offset="1" stop-color="#13282e"/></linearGradient>
+ <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#527078" opacity=".45"/></pattern>
+</defs>
+<rect width="1200" height="440" rx="22" fill="url(#bg)"/>
+<rect x="685" width="515" height="440" fill="url(#dots)"/>
+<circle cx="1060" cy="100" r="210" fill="none" stroke="#437a78" opacity=".3"/>
+<circle cx="1060" cy="100" r="250" fill="none" stroke="#437a78" opacity=".2"/>
+<g transform="translate(65 65)">
+ <rect width="58" height="58" rx="14" fill="#0b6b68"/>
+ <circle cx="19" cy="23" r="8" fill="#fff"/>
+ <path d="M22 18C36 14 47 26 47 45" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>
+ <text x="73" y="44" font-family="Arial, sans-serif" font-size="46" font-weight="600" letter-spacing="-2" fill="#7ad9c4">curlew</text>
+</g>
+<g font-family="Arial, sans-serif" fill="#e7f1f2" font-weight="700" letter-spacing="-2.5" font-size="52">
+ <text x="65" y="204">Ask without</text><text x="65" y="265">saying a word.</text>
+</g>
+<g font-family="Arial, sans-serif" font-size="19" fill="#a3bac0">
+ <text x="67" y="323">An open-source wearable AI prototype.</text>
+ <text x="67" y="352">Write, review, and hear a short answer.</text>
+</g>
+<g transform="translate(692 66)">
+ <rect width="444" height="126" rx="22" fill="url(#card)" stroke="#386068"/>
+ <text x="25" y="34" font-family="Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="2" fill="#7ad9c4">WRITTEN QUESTION</text>
+ <text x="25" y="83" font-family="Georgia, serif" font-style="italic" font-size="32" fill="#e7f1f2">Why orange moon?</text>
+</g>
+<path d="M915 201v23m-6-6 6 6 6-6" stroke="#7ad9c4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<g transform="translate(726 234)">
+ <rect width="410" height="150" rx="24" fill="#02080a" stroke="#386068"/>
+ <text x="25" y="34" font-family="Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="2" fill="#7ad9c4">SAMPLE REPLY</text>
+ <g font-family="Arial, sans-serif" font-size="22" font-weight="600" fill="#e7f1f2">
+ <text x="25" y="75">More air scatters blue light,</text><text x="25" y="105">leaving the moon orange.</text>
+ </g>
+</g>
+</svg>

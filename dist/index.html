@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Curlew: write a question with your finger</title>
-  <meta name="description" content="Curlew is an open concept for asking AI quietly: write with your finger wearing a neural wristband, then read or hear a short answer. Not yet a working app.">
+  <meta name="description" content="Curlew is an open-source prototype for quiet handwritten AI questions on display glasses. Explore the demo, roadmap and hardware plan.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f4f7f7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0a161a" media="(prefers-color-scheme: dark)">
@@ -66,7 +66,7 @@
       <div class="captions">
         <p data-for="0">You draw printed letters with a fingertip while wearing the band. Meta’s band and glasses read the movement; no camera looks at your hand.</p>
         <p data-for="1">Meta’s system composer turns the writing into text. A web app receives only the finished text, never individual keystrokes. You confirm before anything is sent.</p>
-        <p data-for="2">Curlew would send that text through its own small server to an AI provider’s API. This part does not exist yet.</p>
+        <p data-for="2">Curlew would send that text through its own small server to an AI provider’s API. A local prototype demonstrates this step; public hosting still needs security work.</p>
         <p data-for="3">The answer stays short enough to glance at on the lens. Web apps can also read it aloud through the glasses’ speaker.</p>
       </div>
       <p class="demo-foot"><span>Illustration, not a screenshot. The answer is a sample.</span> <button type="button" class="btn small" id="speak" hidden>Hear the sample reply</button></p>
@@ -156,8 +156,8 @@
       <ol class="arch">
         <li><strong>Neural Band</strong><span>Finger movement becomes input. Built by Meta.</span></li>
         <li><strong>System composer</strong><span>Hands the web app finished text. Documented by Meta.</span></li>
-        <li class="ours"><strong>Curlew web app</strong><span>Confirm, wait, reply. To build.</span></li>
-        <li class="ours"><strong>Curlew server</strong><span>Holds API keys, limits cost. To build.</span></li>
+        <li class="ours"><strong>Curlew web app</strong><span>Local prototype: confirm, wait, reply.</span></li>
+        <li class="ours"><strong>Curlew server</strong><span>Local API adapters exist. Hosted authentication and quotas remain.</span></li>
         <li><strong>AI provider</strong><span>Returns a short answer through its API.</span></li>
         <li><strong>Lens and speaker</strong><span>600&nbsp;×&nbsp;600 display, or speech synthesis.</span></li>
       </ol>
@@ -194,7 +194,7 @@
 
   <footer class="wrap foot">
     <p>Curlew is a working name and has not had legal trademark clearance. Meta, Ray-Ban and Neural Band belong to their owners; this project is not affiliated with them.</p>
-    <p>No license has been chosen yet, so all rights are reserved for now.</p>
+    <p>Curlew is available under the MIT License.</p>
   </footer>
 </body>
 </html>
