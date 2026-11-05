@@ -38,7 +38,8 @@ The phone may provide network tethering without running our companion. The Meta 
 - [ ] Validate one provider and approved sign-in path with the user's own account.
 - [ ] Add responsive phone and desktop dashboard, then test on iOS, Android, macOS and Windows.
 - [ ] Decide whether native companions add value. Prototype only after checking SDK device support.
-- [ ] Publish setup, architecture, hardware test results, security policy and chosen license to GitHub after repository visibility and ownership are settled.
+- [x] Publish setup, architecture, security policy and an MIT license on GitHub.
+- [ ] Publish hardware test results.
 
 ## Sources
 
