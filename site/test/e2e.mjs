@@ -41,7 +41,10 @@ const step = (name) => process.stdout.write(`  ${name}\n`);
 const noOverflow = async (label) => assert.equal(await js(`document.documentElement.scrollWidth - document.documentElement.clientWidth`), 0, `horizontal overflow: ${label}`);
 const scrollTo = async (y) => { await js(`scrollTo({ top: ${y}, behavior: 'instant' })`); await sleep(750); };
 const geometry = () => js(`(() => { const s = document.getElementById('how'); return { top: s.getBoundingClientRect().top + scrollY, travel: s.offsetHeight - s.querySelector('.story-stage').offsetHeight, live: s.classList.contains('live') }; })()`);
-const state = () => js(`(() => ({ clip: document.querySelector('.story-lens').style.clipPath, flyer: document.querySelector('.flyer').style.transform + document.querySelector('.flyer').classList.contains('on'), cloud: document.querySelector('.cloudbreak')?.classList.contains('on') ?? false, scenes: [...document.querySelectorAll('.scene')].map((e) => e.style.opacity).join() }))()`);
+// The timeline in story.js, in hundredths of a screen: the pool, four moves of 76, then the glasses.
+const [POOL, SCENE, GLASS, TRAVEL] = [87, 76, 391, 575];
+const place = (g, v) => g.top + (g.travel * v) / TRAVEL;
+const state = () => js(`(() => ({ clip: document.querySelector('.story-lens').style.clipPath, flyer: document.querySelector('.flyer').style.transform + document.querySelector('.flyer').classList.contains('on'), cloud: document.querySelector('.cloudbreak')?.classList.contains('on') ?? false, scenes: [...document.querySelectorAll('.scene')].map((e) => e.style.opacity).join(), lens: [document.querySelector('.scene:last-child .scene-art').style.transform, document.getElementById('story-glass').style.visibility, document.getElementById('see').style.scale, document.querySelector('.story-rail').style.opacity, document.querySelector('.thread-done').getAttribute('d')].join('|') }))()`);
 const ready = async () => {
   await goto(url);
   await until(`document.getElementById('meter-done').textContent.includes('of')`, 'roadmap');
@@ -77,50 +80,97 @@ async function preview(width) {
   assert.equal(await js('document.activeElement.id'), 'shot-zoom', 'and returns');
 }
 
-// The dock: four equal places on one baseline, centred, clear of the scene, and never doubled.
+// The thread: four equal places on one baseline, centred, clear of the scene, and never doubled.
 const read = () => js(`(() => {
   const rail = document.querySelector('.story-rail'); const r = rail.getBoundingClientRect();
   const buttons = [...rail.querySelectorAll('button')].map((b) => b.getBoundingClientRect());
   const labels = [...rail.querySelectorAll('span')].map((e) => e.getBoundingClientRect());
+  const icons = [...rail.querySelectorAll('.node')].map((e) => e.getBoundingClientRect());
+  const pearl = rail.querySelector('.pearl').getBoundingClientRect();
   const current = [...rail.querySelectorAll('button')].findIndex((b) => b.getAttribute('aria-current') === 'true');
   const scene = document.querySelectorAll('.scene')[current];
   const low = Math.max(...[...scene.querySelectorAll('.scene-copy, .scene-art')].map((e) => e.getBoundingClientRect().bottom));
-  return { current, left: r.left, right: document.documentElement.clientWidth - r.right, top: r.top, shown: Number(getComputedStyle(rail).opacity), widths: buttons.map((b) => Math.round(b.width)), heights: buttons.map((b) => Math.round(b.height)), lines: labels.map((l) => Math.round(l.top)), text: labels.map((l) => Math.round(l.width)), low };
+  const mid = (b) => (b.left + b.right) / 2;
+  return { current, left: r.left, right: document.documentElement.clientWidth - r.right, top: r.top, bottom: innerHeight - r.bottom, shown: Number(getComputedStyle(rail).opacity), widths: buttons.map((b) => Math.round(b.width)), heights: buttons.map((b) => Math.round(b.height)), lines: labels.map((l) => Math.round(l.top)), rows: icons.map((l) => Math.round(l.top)), aligned: labels.map((l, i) => Math.abs(mid(l) - mid(icons[i]))), text: labels.map((l) => Math.round(l.width)), low, pearl: mid(pearl), nodes: icons.map(mid) };
 })()`);
 async function dock(width, height) {
   const g = await geometry();
   assert.ok(g.live, `the story moves at ${width}x${height}`);
-  const at = (share) => g.top + g.travel * share;
   for (let i = 0; i < 4; i++) {
-    await scrollTo(at(0.19 + 0.165 * (i + 0.62)));
+    await scrollTo(place(g, POOL + SCENE * (i + 0.66)));
     const d = await read();
     assert.equal(d.current, i, `move ${i + 1} at ${width}`);
-    assert.ok(d.shown > 0.99 && Math.abs(d.left - d.right) <= 1, `dock centred at ${width}: ${d.left} / ${d.right}`);
+    assert.ok(d.shown > 0.99 && Math.abs(d.left - d.right) <= 1, `thread centred at ${width}: ${d.left} / ${d.right}`);
     assert.ok(Math.max(...d.widths) - Math.min(...d.widths) <= 1, `equal places: ${d.widths}`);
-    assert.ok(d.heights.every((h) => h >= 44), `touch targets: ${d.heights}`);
-    assert.equal(new Set(d.lines).size, 1, `one baseline: ${d.lines}`);
+    assert.ok(d.heights.every((h) => h >= 44) && d.bottom >= 8, `touch targets: ${d.heights}, ${d.bottom} from the edge`);
+    assert.ok(new Set(d.lines).size === 1 && new Set(d.rows).size === 1 && d.aligned.every((x) => x <= 1), `one baseline, label under icon: ${d.lines} ${d.rows} ${d.aligned}`);
     assert.ok(d.text.every((w) => w > 16), `every label readable: ${d.text}`);
-    assert.ok(d.low <= d.top, `scene ${i + 1} clears the dock at ${width}x${height}: ${d.low} > ${d.top}`);
+    assert.ok(d.low <= d.top, `scene ${i + 1} clears the thread at ${width}x${height}: ${d.low} > ${d.top}`);
+    assert.ok(Math.abs(d.pearl - d.nodes[i]) <= 1, `the pearl rests on move ${i + 1}`);
     if (width === 390 || height === 568) await shot(`phone-${width}x${height}-move-${i + 1}`);
   }
-  // rapid taps: the pearl goes straight to the last one asked for
-  await scrollTo(at(0.3));
-  for (const n of [4, 1, 3, 2, 4, 2]) { await js(`document.querySelector('.story-rail button:nth-child(${n})').click()`); await sleep(40); }
-  assert.equal((await read()).current, 1, 'the control shows the choice at once');
+  // between moves the pearl is on the line and the labels have not moved
+  const still = (await read()).lines[0];
+  let before = -1;
+  for (let v = POOL + SCENE * 0.7; v < POOL + SCENE * 1.3; v += 4) {
+    await js(`scrollTo({ top: ${place(g, v)}, behavior: 'instant' })`);
+    await sleep(60);
+    const d = await read();
+    assert.ok(d.pearl >= before && d.lines.every((y) => y === still), `the pearl only moves forward, labels stay put at ${v}`);
+    before = d.pearl;
+  }
+  // rapid taps: the last one asked for wins
+  await scrollTo(place(g, 170));
+  for (const n of [4, 1, 3, 2, 4, 2]) { await js(`document.querySelector('.story-rail button:nth-of-type(${n})').click()`); await sleep(40); }
   await sleep(90);
   if (width === 390) await shot('phone-390-dock-midway');
   await sleep(1300);
-  assert.equal((await read()).current, 1, 'and stays there when the page arrives');
-  // the way out, slow, fast and back: never a second set of labels, never the next section under the pool
-  for (const share of [0.82, 0.86, 0.9, 0.93, 0.96, 1, 0.93, 0.86, 1.02, 0.9]) {
-    await scrollTo(at(share));
-    const out = await js(`(() => { const t = document.getElementById('see-title').getBoundingClientRect(); const hit = t.top < innerHeight - 4 ? document.elementFromPoint(t.left + t.width / 2, Math.min(innerHeight - 2, t.top + t.height / 2)) : null; return { covered: Boolean(hit?.closest('.story')), flyer: document.querySelectorAll('.flyer.on').length, dock: Number(document.querySelector('.story-rail').style.getPropertyValue('--dock')), arrive: Number(document.getElementById('finish').style.getPropertyValue('--arrive')) }; })()`);
-    assert.equal(out.covered, false, `the next heading is clear at ${share} (${width}x${height})`);
-    assert.equal(out.flyer, 0, 'no travelling copy of the control on touch');
-    assert.ok(!(out.dock > 0.01 && out.arrive > 0.01), `dock and finish never together at ${share}`);
-    if (width === 390) await shot(`phone-390-out-${String(share).replace('.', '')}`);
-  }
+  assert.equal((await read()).current, 1, 'rapid taps end on the last choice');
   await noOverflow(`story at ${width}`);
+}
+
+// The glasses: out of the lens and back through it, in small steps both ways.
+const view = () => js(`(() => {
+  const a = document.querySelector('.scene:last-child .scene-art'); const r = a.getBoundingClientRect();
+  const glass = document.getElementById('story-glass'); const night = document.querySelector('.story-night');
+  const t = document.getElementById('see-title').getBoundingClientRect();
+  return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, w: document.documentElement.clientWidth, h: innerHeight, seen: a.style.opacity === '' ? 1 : Number(a.style.opacity),
+    glass: glass.style.visibility === 'visible' ? Number(glass.style.opacity || 1) : 0, night: night.style.visibility !== 'hidden',
+    note: Number(document.querySelector('.story-end figcaption').style.opacity), noteTop: document.querySelector('.story-end figcaption').getBoundingClientRect().top, rail: Number(document.querySelector('.story-rail').style.opacity), railTop: document.querySelector('.story-rail').getBoundingClientRect().top,
+    noteBottom: document.querySelector('.story-end figcaption').getBoundingClientRect().bottom, title: t.top };
+})()`);
+async function lens(width, height) {
+  const g = await geometry();
+  const down = {};
+  const stops = [];
+  for (let v = 0; v <= 184; v += 4) stops.push(v);
+  let last = null;
+  for (const v of stops) {
+    await js(`scrollTo({ top: ${place(g, GLASS + v)}, behavior: 'instant' })`);
+    await sleep(v ? 170 : 700);
+    const f = await view();
+    const where = `${v} at ${width}x${height}`;
+    if (v < 160) assert.ok(f.glass === 1 || f.night, `never an empty frame: ${where}`);
+    if (f.seen > 0.3) assert.ok(f.left >= -1 && f.right <= f.w + 1 && f.top >= 0 && f.bottom <= f.h, `the answer is whole: ${where} ${JSON.stringify(f)}`);
+    if (last && f.seen > 0.05 && last.seen > 0.05) {
+      const ratio = f.width / last.width;
+      assert.ok(ratio > 0.68 && ratio < 1.42, `no sudden scaling: ${ratio.toFixed(2)} ${where}`);
+      assert.ok(Math.abs(f.left - last.left) < f.w * 0.2, `no jump: ${where}`);
+    }
+    if (f.note > 0.5 && f.rail > 0.5) assert.ok(f.noteBottom <= f.railTop && f.bottom < f.noteTop, `answer, note and thread are apart: ${where}`);
+    if (v % 16 === 0) { down[v] = (await state()).lens; if (width === 390 || width === 1440) await shot(`lens-${width}-${String(v).padStart(3, '0')}`); }
+    last = f;
+  }
+  // out the other side: the next section is in front and can be used
+  await js(`document.getElementById('see').scrollIntoView({ behavior: 'instant' })`);
+  await sleep(500);
+  const end = await js(`(() => { const t = document.querySelector('#shot-tabs button').getBoundingClientRect(); const h = document.getElementById('see-title').getBoundingClientRect(); return { usable: Boolean(document.elementFromPoint(t.left + t.width / 2, t.top + t.height / 2)?.closest('#shot-tabs')), scale: document.getElementById('see').style.scale, glass: document.getElementById('story-glass').style.visibility, clear: h.top - document.querySelector('.nav-pill').getBoundingClientRect().bottom }; })()`);
+  assert.deepEqual([end.usable, end.scale, end.glass], [true, '', 'hidden'], `the next section has arrived at ${width}`);
+  assert.ok(end.clear >= 0, `its heading clears the navigation at ${width}: ${end.clear}`);
+  for (const v of Object.keys(down).reverse()) {
+    await scrollTo(place(g, GLASS + Number(v)));
+    assert.equal((await state()).lens, down[v], `the same frame on the way back: ${v} at ${width}`);
+  }
 }
 
 let failed = true;
@@ -156,7 +206,7 @@ try {
   step('cloud and liquid run the same forwards and backwards');
   const g = await geometry();
   assert.ok(g.live, 'the moving story is on');
-  const marks = [g.top - 450, g.top - 200, g.top + g.travel * 0.1, g.top + g.travel * 0.4];
+  const marks = [g.top - 450, g.top - 200, place(g, 46), place(g, 184)];
   const down = [];
   for (const y of marks) { await scrollTo(y); await sleep(500); down.push(await state()); }
   await scrollTo(g.top + g.travel + 900);
@@ -171,6 +221,14 @@ try {
   }
   assert.ok(down[1].cloud, 'the cloud is up between the hero and the story');
 
+  step('the control on its way to the thread never covers the title');
+  for (let v = -40; v <= 76; v += 4) {
+    await js(`scrollTo({ top: ${place(g, v)}, behavior: 'instant' })`);
+    await sleep(170);
+    const f = await js(`(() => { const a = document.querySelector('.flyer'); const b = document.querySelector('.story-front h2'); const [r, t] = [a.getBoundingClientRect(), b.getBoundingClientRect()]; return { on: a.classList.contains('on'), apart: r.bottom <= t.top || r.top >= t.bottom, title: Number(document.querySelector('.story-front').style.opacity) }; })()`);
+    assert.ok(!f.on || f.apart || f.title < 0.05, `clear of the title at ${v}: ${JSON.stringify(f)}`);
+  }
+
   step('a hard flick up and down leaves nothing stuck');
   for (let i = 0; i < 6; i++) await js(`scrollTo({ top: ${i % 2 ? 0 : g.top + g.travel * 0.6}, behavior: 'instant' })`);
   await scrollTo(0);
@@ -180,19 +238,39 @@ try {
   assert.ok(rest.flyer.endsWith('false'));
   assert.equal(await js(`document.getElementById('demo-steps').style.visibility`), '', 'the demo has its control back');
 
-  step('the dock jumps to a move');
-  await scrollTo(g.top + g.travel * 0.3);
-  await click('.story-rail button:nth-child(3)');
+  step('the thread jumps to a move, by pointer and by keyboard');
+  await scrollTo(place(g, 138));
+  await click('.story-rail button:nth-of-type(3)');
   await until(`document.querySelectorAll('.story-rail button')[2].getAttribute('aria-current') === 'true'`, 'third move');
   await sleep(900);
   await shot('story-send');
+  await scrollTo(0);
+  await js(`document.querySelector('.story-rail button:nth-of-type(2)').focus({ focusVisible: true })`);
+  await until(`document.querySelectorAll('.story-rail button')[1].getAttribute('aria-current') === 'true' && Number(document.querySelector('.story-rail').style.opacity) === 1`, 'focus brings a hidden step into view');
+  // let the smooth scroll finish, or the next jump lands on top of it
+  await js(`new Promise((done) => { let y = -1; const wait = setInterval(() => { if (y === scrollY) { clearInterval(wait); done(); } y = scrollY; }, 120); })`);
+
+  step('out of the lens and through it: whole, continuous and reversible');
+  await lens(1440, 900);
+
+  step('losing the graphics context falls back, and recovers');
+  await scrollTo(place(g, GLASS + 60));
+  await js(`window.__lose = document.getElementById('story-glass').getContext('webgl').getExtension('WEBGL_lose_context'); __lose.loseContext()`);
+  await sleep(200);
+  await scrollTo(place(g, GLASS + 110));
+  assert.ok((await view()).night, 'the styled night is back');
+  assert.match(await js(`document.querySelector('.story-lens').style.clipPath`), /path/);
+  await js('__lose.restoreContext()');
+  await sleep(300);
+  await scrollTo(place(g, GLASS + 60));
+  assert.equal((await view()).glass, 1, 'and so are the glasses');
 
   step('frame pacing on a processor slowed four times');
   await send('Emulation.setCPUThrottlingRate', { rate: 4 });
   await scrollTo(0);
   const pace = await js(`new Promise((done) => {
-    const gaps = []; let last = performance.now(); let y = 0; const end = ${g.top + g.travel * 0.9};
-    const tick = (now) => { gaps.push(now - last); last = now; y += end / 260; scrollTo({ top: y, behavior: 'instant' }); if (y < end) requestAnimationFrame(tick); else { gaps.sort((a, b) => a - b); done({ median: gaps[gaps.length >> 1], p95: gaps[Math.floor(gaps.length * 0.95)], frames: gaps.length }); } };
+    const gaps = []; let last = performance.now(); let y = 0; const end = ${g.top + g.travel};
+    const tick = (now) => { gaps.push(now - last); last = now; y += end / 320; scrollTo({ top: y, behavior: 'instant' }); if (y < end) requestAnimationFrame(tick); else { gaps.sort((a, b) => a - b); done({ median: gaps[gaps.length >> 1], p95: gaps[Math.floor(gaps.length * 0.95)], frames: gaps.length }); } };
     requestAnimationFrame(tick);
   })`);
   await send('Emulation.setCPUThrottlingRate', { rate: 1 });
@@ -282,11 +360,13 @@ try {
     assert.deepEqual(small, [], `small touch targets at ${width}`);
     await preview(width);
     await dock(width, 780);
+    if (width !== 375) await lens(width, 780);
   }
-  step('a short phone: the story still clears its dock');
+  step('a short phone: the story still clears its thread');
   await size(320, 568, true);
   await ready();
   await dock(320, 568);
+  await lens(320, 568);
   step('a phone on its side gets the plain cards');
   await size(844, 390, true);
   await ready();
@@ -304,7 +384,7 @@ try {
   await press('Escape');
   await js(`document.getElementById('how').scrollIntoView({ behavior: 'instant' })`);
   const p = await geometry();
-  await scrollTo(p.top + p.travel * 0.4);
+  await scrollTo(place(p, 184));
   await shot('phone-story');
   await js(`document.getElementById('roadmap').scrollIntoView({ behavior: 'instant' })`);
   await sleep(900);
@@ -322,6 +402,9 @@ try {
   await js(`document.getElementById('how').scrollIntoView({ behavior: 'instant' })`);
   await sleep(500);
   await shot('reduced-story-dark');
+  await js(`document.querySelector('.story-end').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+  await until(`document.querySelector('.lens-answer').style.transform.startsWith('matrix3d')`, 'the still picture of the glasses');
+  await shot('reduced-glasses-dark');
 
   step('when the roadmap cannot load, it says so and can retry');
   await browser.media({ 'prefers-reduced-motion': '', 'prefers-color-scheme': 'light' });
