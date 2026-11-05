@@ -113,8 +113,15 @@ function cleanThread(thread) {
   return toMessages(thread);
 }
 
-/** Validate a confirmed question, call one provider, and send its answer. */
-export async function handleAsk({ res, body, providers, env, keyFor, timeoutMs }) {
+/** A signal that fires if the person goes away before the reply is written. */
+export function cancelOnClose(res) {
+  const cancel = new AbortController();
+  res.on('close', () => { if (!res.writableFinished) cancel.abort(); });
+  return cancel.signal;
+}
+
+/** Validate a confirmed question, call one provider, and return its answer (null if cancelled). */
+export async function handleAsk({ body, providers, env, keyFor, timeoutMs, signal }) {
   const text = typeof body.text === 'string' ? body.text.trim() : '';
   const provider = Object.hasOwn(providers, body.provider) ? providers[body.provider] : null;
   if (!provider) throw new CurlewError('bad_request', 'Unknown provider.', 400);
@@ -133,14 +140,13 @@ export async function handleAsk({ res, body, providers, env, keyFor, timeoutMs }
   const key = provider.needsKey ? await keyFor(provider.id) : null;
   if (provider.needsKey && !key) throw new CurlewError('no_key', 'No API key is set up for this provider.', 409);
 
-  const cancel = new AbortController();
-  res.on('close', () => { if (!res.writableFinished) cancel.abort(); }); // the person cancelled
+  const cancel = signal ?? new AbortController().signal;
   const timeout = AbortSignal.timeout(timeoutMs ?? provider.timeoutMs ?? 30_000);
   try {
-    const result = await provider.ask({ text, history, key, model, env, signal: AbortSignal.any([cancel.signal, timeout]) });
+    const result = await provider.ask({ text, history, key, model, env, signal: AbortSignal.any([cancel, timeout]) });
     return { ...result, provider: provider.id };
   } catch (error) {
-    if (cancel.signal.aborted) return null;
+    if (cancel.aborted) return null;
     if (timeout.aborted) throw new CurlewError('timeout', 'The provider took too long. Try again.', 504);
     throw error;
   }

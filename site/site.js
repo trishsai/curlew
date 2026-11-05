@@ -41,7 +41,7 @@ requestAnimationFrame(() => {
   if (!turner) clasp.hidden = true;
 });
 story($('how'));
-cloudbreak({ hero: $('top'), story: $('how'), from: $('demo-steps'), to: $('finish-line') });
+cloudbreak({ hero: $('top'), story: $('how'), from: $('demo-steps') });
 
 // ---------- the pause switch for ambient motion ----------
 function motionButton() {
@@ -63,16 +63,19 @@ const finish = $('finish');
 let pending = false;
 function scrolled() {
   pending = false;
+  // every layout read first, then the writes
   const lift = Math.min(1, Math.max(0, scrollY / (hero.offsetHeight * 0.85)));
+  const finishTop = finish.getBoundingClientRect().top;
+  const read = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
   if (lift < 1 || hero.dataset.lift !== '1') {
     hero.dataset.lift = String(lift);
     hero.style.setProperty('--lift', motion.on ? lift.toFixed(3) : '0');
     turner?.turn(motion.on ? lift : 0);
   }
   nav.classList.toggle('compact', scrollY > 260);
-  ground.style.opacity = Math.min(1, Math.max(0, (innerHeight - finish.getBoundingClientRect().top) / (innerHeight * 0.55))).toFixed(3);
+  ground.style.opacity = Math.min(1, Math.max(0, (innerHeight - finishTop) / (innerHeight * 0.55))).toFixed(3);
   // set on the one element that draws it, so the rest of the navigation is not restyled
-  ring.style.setProperty('--read', (scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)).toFixed(3));
+  ring.style.setProperty('--read', read.toFixed(3));
 }
 addEventListener('scroll', () => { if (!pending) { pending = true; requestAnimationFrame(scrolled); } }, { passive: true });
 document.addEventListener('curlew:motion', () => { delete hero.dataset.lift; scrolled(); });
@@ -157,15 +160,36 @@ const SHOTS = {
   phone: ['shots/phone.webp', 390, 780, 'On a phone.', 'Curlew on a phone, checking a question before sending it'],
   glasses: ['shots/glasses.webp', 600, 600, 'The 600 × 600 view made for the glasses, shown in a browser. Not yet run on glasses.', 'The dark glasses view showing a short answer'],
 };
-segmented($('shot-tabs'), (name) => {
+let shot = 'desktop';
+function showShot(name, animate = true) {
+  shot = name;
   const [src, width, height, caption, alt] = SHOTS[name];
   const img = $('shot-img');
   $('shot').dataset.shot = name;
   Object.assign(img, { src, width, height, alt });
   $('shot-caption').textContent = caption;
   img.getAnimations().forEach((a) => a.cancel());
-  if (!calm.matches) img.animate([{ opacity: 0, filter: 'blur(10px)', scale: '1.02' }, { opacity: 1, filter: 'blur(0)', scale: '1' }], { duration: 360, easing: 'cubic-bezier(.23,1,.32,1)' });
-});
+  if (animate && !calm.matches) img.animate([{ opacity: 0, filter: 'blur(10px)', scale: '1.02' }, { opacity: 1, filter: 'blur(0)', scale: '1' }], { duration: 360, easing: 'cubic-bezier(.23,1,.32,1)' });
+}
+const shotTabs = segmented($('shot-tabs'), (name) => showShot(name));
+// A computer screen is unreadably small on a phone, so a phone starts on the phone picture.
+if (matchMedia('(max-width: 640px)').matches) {
+  shotTabs.set('phone');
+  showShot('phone', false);
+}
+const viewer = $('shot-dialog');
+// Tapping the picture is a shortcut; the Enlarge button is the control keyboards and screen readers use.
+const enlarge = () => {
+  const [src, width, height, caption, alt] = SHOTS[shot];
+  viewer.dataset.shot = shot;
+  Object.assign($('shot-full'), { src, width, height, alt });
+  $('shot-full-caption').textContent = caption;
+  viewer.showModal();
+  viewer.querySelector('.lightbox-pan').scrollTo(0, 0);
+};
+$('shot-zoom').addEventListener('click', enlarge);
+$('shot-img').addEventListener('click', () => { $('shot-zoom').focus({ preventScroll: true }); enlarge(); });
+$('shot-close').addEventListener('click', () => viewer.close());
 
 // ---------- providers ----------
 const code = (text) => h('code', {}, text);

@@ -26,6 +26,16 @@ export function toggle(label, note, checked, onChange) {
   return h('label', { class: 'switch' }, h('span', {}, label, note && h('small', {}, note)), input);
 }
 
+// The read-aloud button for each state of core/speech.js: its name, icon and the words beside it.
+export const PLAYER = {
+  idle: { name: 'Read aloud', icon: 'play', label: 'Read aloud' },
+  speaking: { name: 'Stop', icon: 'stop', label: 'Speaking' },
+  done: { name: 'Replay', icon: 'replay', label: 'Replay' },
+  blocked: { name: 'Tap to play', icon: 'play', label: 'Tap to play' },
+  moved: { name: 'Play again', icon: 'replay', label: 'Sound output changed. Play again' },
+  error: { name: 'Read aloud', icon: 'play', label: 'This device could not read it aloud' },
+};
+
 export const STATUS = {
   ready: ['Ready', 'ok'], needs_key: ['Needs a key', 'warn'], not_running: ['Not running', 'warn'],
   no_model: ['No model installed', 'warn'], off: ['Off', ''], disconnected: ['Not connected', ''],

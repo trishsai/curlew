@@ -1,7 +1,8 @@
 // Leaving the hero, you rise through a bank of evening cloud into the next section. The cloud is
-// drawn from noise in a shader (no video, no image), and the demo's step control rides above it to
-// become the story's dock. At the far end the dock rises again into the finish, where the four moves
-// are joined. Everything is a function of scroll position, so it runs backwards too.
+// drawn from noise in a shader (no video, no image). With a mouse on a wide screen, the demo's step
+// control also rides above it to become the story's dock. On touch screens it does not: a finger
+// outruns a travelling control, and two copies of the same labels collide. Everything is a function
+// of scroll position, so it runs backwards too.
 import { motion } from './shared/fx.js';
 import { BIRD } from './shared/loader.js';
 
@@ -150,7 +151,7 @@ function sky(canvas, lite) {
   };
 }
 
-export function cloudbreak({ hero, story, from, to, open = 0.19 }) {
+export function cloudbreak({ hero, story, from, open = 0.19 }) {
   if (!hero || !story) return;
   const lite = (navigator.deviceMemory ?? 8) <= 4 || (navigator.hardwareConcurrency ?? 8) <= 4 || Boolean(navigator.connection?.saveData);
   const canvas = document.createElement('canvas');
@@ -168,7 +169,9 @@ export function cloudbreak({ hero, story, from, to, open = 0.19 }) {
   mark.innerHTML = BIRD; // a constant, not page or user text
   document.body.append(mark);
 
-  // the control that travels: the demo's steps going in, the story's dock coming out
+  // the control that travels: the demo's steps becoming the story's dock
+  const flies = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 761px)');
+  const touch = matchMedia('(pointer: coarse)');
   const rail = story.querySelector('.story-rail');
   const flyer = document.createElement('div');
   flyer.className = 'flyer';
@@ -207,7 +210,7 @@ export function cloudbreak({ hero, story, from, to, open = 0.19 }) {
     const start = Math.max(vh * 0.1, storyTop - vh * 0.82);
     const target = live ? clamp((scrollY - start) / Math.max(1, storyTop + travel * 0.012 - start)) : 0;
     const dt = eased ? Math.min(64, now - eased) : 16.7;
-    shown = !live || Math.abs(target - shown) < 0.002 ? target : shown + (target - shown) * (1 - Math.exp(-dt / 36));
+    shown = !live || touch.matches || Math.abs(target - shown) < 0.002 ? target : shown + (target - shown) * (1 - Math.exp(-dt / 36));
     eased = shown === target ? 0 : now;
     const p = shown;
     const covering = draw && p > 0.002 && p < 0.998;
@@ -230,35 +233,30 @@ export function cloudbreak({ hero, story, from, to, open = 0.19 }) {
     const source = from.getBoundingClientRect();
     const leave = source.top + scrollY - 96;
     const land = storyTop + travel * open * 0.9;
-    const k = live && land > leave ? clamp((scrollY - leave) / (land - leave)) : 0;
+    const k = live && flies.matches && land > leave ? clamp((scrollY - leave) / (land - leave)) : 0;
     const arriving = k > 0.001 && k < 0.999;
-    // and, past the last move, rises from the dock into the finish
-    const m = live && to ? clamp(((scrollY - storyTop) / Math.max(1, travel) - 0.83) / 0.1) : 0;
-    const departing = m > 0.001 && m < 0.999;
-    flyer.classList.toggle('on', arriving || departing);
-    from.style.visibility = live && k > 0.001 ? 'hidden' : '';
-    story.classList.toggle('landing', arriving || m > 0.001);
-    if (arriving || departing) {
+    flyer.classList.toggle('on', arriving);
+    from.style.visibility = k > 0.001 ? 'hidden' : '';
+    story.classList.toggle('landing', arriving);
+    if (arriving) {
       const w = rail.offsetWidth;
       const h = rail.offsetHeight;
       const bottom = parseFloat(getComputedStyle(rail).bottom) || 22;
       const dock = { left: (document.documentElement.clientWidth - w) / 2, top: vh - bottom - h, width: w, height: h };
-      const a = arriving ? source : dock;
-      const b = arriving ? dock : to.getBoundingClientRect();
-      const t = arriving ? k : m;
-      const e = ramp(t, 0, 1);
-      flyer.style.width = `${lerp(a.width, b.width, e)}px`;
-      flyer.style.height = `${lerp(a.height, b.height, e)}px`;
-      flyer.style.transform = `translate3d(${lerp(a.left, b.left, e)}px, ${arriving ? lerp(Math.max(78, a.top), b.top, ramp(t, 0.12, 1)) : lerp(a.top, b.top, e)}px, 0)`;
-      flyer.style.setProperty('--k', (arriving ? ramp(t, 0.3, 0.85) : 1 - ramp(t, 0.5, 0.9)).toFixed(3));
-      flyer.style.opacity = arriving ? '' : (1 - ramp(t, 0.72, 1)).toFixed(3);
-      const current = [...rail.querySelectorAll('button')].findIndex((x) => x.getAttribute('aria-current') === 'true');
-      const chosen = arriving && k < 0.5 ? [...from.querySelectorAll('button')].findIndex((x) => x.getAttribute('aria-checked') === 'true') : current;
-      // on the way out every move lights in turn: all four are done
-      chips.forEach((chip, i) => chip.classList.toggle('on', departing ? m > 0.12 + i * 0.13 : i === chosen));
+      const e = ramp(k, 0, 1);
+      flyer.style.width = `${lerp(source.width, dock.width, e)}px`;
+      flyer.style.height = `${lerp(source.height, dock.height, e)}px`;
+      flyer.style.transform = `translate3d(${lerp(source.left, dock.left, e)}px, ${lerp(Math.max(78, source.top), dock.top, ramp(k, 0.12, 1))}px, 0)`;
+      flyer.style.setProperty('--k', ramp(k, 0.3, 0.85).toFixed(3));
+      const chosen = k < 0.5
+        ? [...from.querySelectorAll('button')].findIndex((x) => x.getAttribute('aria-checked') === 'true')
+        : [...rail.querySelectorAll('button')].findIndex((x) => x.getAttribute('aria-current') === 'true');
+      chips.forEach((chip, i) => chip.classList.toggle('on', i === chosen));
     }
-    // keep the cloud breathing while it is on screen, and nothing otherwise
-    if (covering || shown !== target) raf = requestAnimationFrame(frame);
+    // With a mouse the cloud keeps breathing while it is on screen. On touch it is drawn only as you
+    // scroll, which leaves the frame budget to the scrolling itself.
+    if (shown !== target || (covering && !touch.matches)) raf = requestAnimationFrame(frame);
+    else before = 0;
   }
   const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
   addEventListener('scroll', wake, { passive: true });

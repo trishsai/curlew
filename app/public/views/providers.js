@@ -79,11 +79,15 @@ export function mountProviders(ctx, root) {
         : [steps];
     }
     if (!bridge || p.status === 'unavailable') {
+      const link = ctx.client.hostedLink && (ctx.client.paired ? ctx.client.paired.url === location.origin : true);
+      const apiKey = id === 'openai' || id === 'anthropic';
       return [details('How to use it',
-        h('p', {}, ctx.client.mode === 'relay'
-          ? 'Your computer decides which providers paired devices may use (CURLEW_RELAY_PROVIDERS).'
-          : 'Keys and sign-ins never go to a website. Run Curlew on your computer:'),
-        ctx.client.mode === 'browser' && command(START))];
+        h('p', {}, link && apiKey
+          ? 'On your Curlew link, this works once you add your own API key to the link’s settings on Vercel and pair this device. Keys are never typed into this page.'
+          : ctx.client.mode === 'relay' && !link
+            ? 'Your computer decides which providers paired devices may use (CURLEW_RELAY_PROVIDERS).'
+            : 'Keys and sign-ins never go to a web page. Run Curlew on your computer:'),
+        ctx.client.mode === 'browser' && !(link && apiKey) && command(START))];
     }
     if (id === 'chatgpt') {
       const connected = p.status === 'ready' || p.status === 'plan_off';
@@ -125,7 +129,7 @@ export function mountProviders(ctx, root) {
       h('dl', {}, h('dt', {}, 'Cost'), h('dd', {}, info.billing), h('dt', {}, 'Your question goes'), h('dd', {}, info.goes)),
       h('div', { class: 'controls' },
         !selected && h('button', { type: 'button', class: 'btn small primary', disabled: !p.ready, onclick: () => { ctx.setProvider(id); draw(); root.querySelector(`[data-provider="${id}"] [data-test]`)?.focus(); } }, 'Use'),
-        p.status !== 'unavailable' && h('button', { type: 'button', class: 'btn small', 'data-test': true, onclick: (e) => run(e.currentTarget, id, () => ctx.client.test(id)) }, 'Test connection'),
+        p.status !== 'unavailable' && (ctx.client.mode !== 'relay' || id === 'mock') && h('button', { type: 'button', class: 'btn small', 'data-test': true, onclick: (e) => run(e.currentTarget, id, () => ctx.client.test(id)) }, 'Test connection'),
         p.ready && modelPicker(p)),
       result && h('p', { class: `result ${result.ok ? 'ok' : 'bad'}`, role: 'status', tabindex: '-1', 'data-result': id }, result.text),
       ...extras(id, p));
