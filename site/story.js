@@ -22,7 +22,8 @@ export function story(root, { onTurn } = {}) {
   const front = root.querySelector('.story-front');
   const lens = root.querySelector('.story-lens');
   const scenes = [...root.querySelectorAll('.scene')];
-  const rail = [...root.querySelectorAll('.story-rail button')];
+  const dock = root.querySelector('.story-rail');
+  const rail = [...dock.querySelectorAll('button')];
   const rim = [...root.querySelectorAll('.story-rim path')];
   const finish = document.getElementById('finish');
 
@@ -50,6 +51,14 @@ export function story(root, { onTurn } = {}) {
   let shown = 0; // what is drawn, easing toward it so a fast flick still reads as liquid
   let raf = 0;
   let drawn = null;
+  let painted = null; // the last position drawn, so scrolling elsewhere on the page costs nothing
+  let aim = null; // the move a tap is scrolling to, so the control goes straight there
+  const touch = matchMedia('(pointer: coarse)');
+
+  const mark = (i) => {
+    dock.style.setProperty('--at', String(i));
+    rail.forEach((button, n) => button.setAttribute('aria-current', String(n === i)));
+  };
 
   const measure = () => {
     const travel = root.offsetHeight - stage.offsetHeight;
@@ -87,7 +96,12 @@ export function story(root, { onTurn } = {}) {
       scene.style.setProperty('--shift', ((1 - enter) - leave).toFixed(3));
       scene.style.setProperty('--t', clamp(i === 0 ? (s - OPEN * 0.8) / (SCENE * 0.9) : a / 0.74).toFixed(3));
     });
-    rail.forEach((button, i) => button.setAttribute('aria-current', String(i === current)));
+    if (aim === current) aim = null;
+    mark(aim ?? current);
+    // The dock is there only while the moves are: never half cut by the pool, never beside the finish.
+    const docked = ramp(s, OPEN * 0.6, OPEN * 0.88) * (1 - ramp(s, CLOSE - 0.02, CLOSE + 0.025));
+    dock.style.setProperty('--dock', docked.toFixed(3));
+    dock.style.pointerEvents = docked < 0.5 ? 'none' : '';
     lens.style.setProperty('--all', clamp(at / 4).toFixed(3));
     // the finish comes together as the pool drains off it
     finish?.style.setProperty('--arrive', ramp(s, 0.89, 0.935).toFixed(3));
@@ -99,23 +113,24 @@ export function story(root, { onTurn } = {}) {
   let before = 0;
   function tick(now) {
     raf = 0;
-    // A short, frame-rate independent ease: enough to hide wheel steps, too quick to trail the hand.
+    measure(); // read the layout once a frame, before anything is written
     const dt = before ? Math.min(64, now - before) : 16.7;
     const gap = target - shown;
-    shown = Math.abs(gap) < 0.001 ? target : shown + gap * (1 - Math.exp(-dt / 30));
-    paint(shown);
+    // A finger is already smooth, so draw exactly where it is. A wheel moves in steps, so ease over them.
+    shown = touch.matches || Math.abs(gap) < 0.001 ? target : shown + gap * (1 - Math.exp(-dt / 30));
+    if (shown !== painted) paint((painted = shown));
     before = shown === target ? 0 : now;
     if (before) raf = requestAnimationFrame(tick);
   }
   const wake = () => {
-    if (!live) return;
-    measure();
-    if (!raf) raf = requestAnimationFrame(tick);
+    if (live && !raf) raf = requestAnimationFrame(tick);
   };
 
   function go(i) {
     const behavior = motion.on ? 'smooth' : 'auto';
     if (!live) return scenes[i].scrollIntoView({ block: 'center', behavior });
+    aim = i;
+    mark(i);
     const travel = root.offsetHeight - stage.offsetHeight;
     scrollTo({ top: root.getBoundingClientRect().top + scrollY + travel * (OPEN + SCENE * (i + 0.62)), behavior });
   }
@@ -125,26 +140,27 @@ export function story(root, { onTurn } = {}) {
   // The moving version needs motion and room; otherwise the four moves are ordinary cards.
   function mode() {
     const want = motion.on && innerHeight >= 540 && CSS.supports('clip-path', 'path(evenodd, "M0 0H1V1Z")');
-    if (want === live) {
-      drawn = null;
-      return wake();
-    }
+    drawn = null;
+    painted = null;
+    if (want === live) return wake();
     live = want;
     root.classList.toggle('live', live);
     if (live) {
-      drawn = null;
       measure();
       shown = target;
-      paint(shown);
+      paint((painted = shown));
     } else {
       cancelAnimationFrame(raf);
       raf = 0;
       root.classList.remove('inside');
+      dock.removeAttribute('style');
       for (const el of [lens, front, ...scenes, finish].filter(Boolean)) el.removeAttribute('style');
     }
     onTurn?.(live);
   }
   addEventListener('scroll', wake, { passive: true });
+  // a new gesture takes over from a tap that is still scrolling
+  for (const type of ['wheel', 'touchstart']) addEventListener(type, () => { aim = null; }, { passive: true });
   addEventListener('resize', mode);
   document.addEventListener('curlew:motion', mode);
   mode();

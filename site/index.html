@@ -36,6 +36,7 @@
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12" stroke-width="2.6"/></symbol>
     <symbol id="i-replay" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2-4.9L5 9"/><path d="M5 4.5V9h4.5"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 5h5v5M10 19H5v-5M19 5l-6 6M5 19l6-6"/></symbol>
     <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1.2-4.4L16 4.8a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.4 18.8zM14 7l3 3"/></symbol>
     <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
     <symbol id="i-sound" viewBox="0 0 24 24"><path d="M5 9v6h3l5 4V5L8 9zM16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></symbol>
@@ -103,8 +104,8 @@
             <div class="seg" role="radiogroup" aria-label="Demo step" id="demo-steps">
               <button type="button" role="radio" data-value="0" aria-checked="true">Write</button>
               <button type="button" role="radio" data-value="1" aria-checked="false">Check</button>
-              <button type="button" role="radio" data-value="2" aria-checked="false">Answer</button>
-              <button type="button" role="radio" data-value="3" aria-checked="false">Listen</button>
+              <button type="button" role="radio" data-value="2" aria-checked="false">Send</button>
+              <button type="button" role="radio" data-value="3" aria-checked="false">Hear</button>
             </div>
             <button type="button" class="btn small icon-only ghost" id="demo-play" aria-label="Pause demo"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg></button>
           </div>
@@ -154,7 +155,7 @@
               </div>
             </li>
           </ol>
-          <div class="story-rail" data-dock role="group" aria-label="Jump to a move">
+          <div class="story-rail" role="group" aria-label="Jump to a move">
             <button type="button" aria-current="true"><svg class="icon" aria-hidden="true"><use href="#i-pen"/></svg><span>Write</span></button>
             <button type="button" aria-current="false"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Check</span></button>
             <button type="button" aria-current="false"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg><span>Send</span></button>
@@ -194,8 +195,12 @@
       </header>
       <figure class="shot" id="shot" role="tabpanel" data-shot="desktop">
         <img id="shot-img" src="shots/desktop.webp" width="1280" height="800" alt="Curlew on a computer: an answer to “why orange moon?” with read-aloud controls" loading="lazy">
-        <figcaption id="shot-caption">On a computer.</figcaption>
+        <figcaption><span id="shot-caption">On a computer.</span><button type="button" class="btn small" id="shot-zoom" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg>Enlarge</button></figcaption>
       </figure>
+      <dialog class="lightbox" id="shot-dialog" aria-labelledby="shot-full-caption">
+        <div class="lightbox-bar"><p id="shot-full-caption"></p><button type="button" class="btn small" id="shot-close">Close</button></div>
+        <div class="lightbox-pan" tabindex="0" role="group" aria-label="Screenshot at full size"><img id="shot-full" alt=""></div>
+      </dialog>
       <p class="center"><a class="btn primary" data-app href="https://curlew-ask.vercel.app">Try it now<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
     </section>
 
@@ -241,6 +246,8 @@
             <tr><th scope="row">Handwriting into a text field</th><td><span class="tag ok">Yes</span></td><td><span class="tag ok">Simulated</span></td><td><span class="tag warn">Not tested</span></td></tr>
             <tr><th scope="row">Arrow keys, Enter and Back</th><td><span class="tag ok">Yes</span></td><td><span class="tag ok">Simulated</span></td><td><span class="tag warn">Not tested</span></td></tr>
             <tr><th scope="row">600 × 600 display</th><td><span class="tag ok">Yes</span></td><td><span class="tag ok">Simulated</span></td><td><span class="tag warn">Not tested</span></td></tr>
+            <tr><th scope="row">Headphones paired to the glasses</th><td><span class="tag">Unknown</span></td><td><span class="tag">–</span></td><td><span class="tag warn">Not tested</span></td></tr>
+            <tr><th scope="row">Band vibration from an app</th><td><span class="tag">Unknown</span></td><td><span class="tag">–</span></td><td><span class="tag warn">Not tested</span></td></tr>
             <tr><th scope="row">Reading answers aloud</th><td><span class="tag ok">Yes, one voice</span></td><td><span class="tag ok">Simulated</span></td><td><span class="tag warn">Not tested</span></td></tr>
             <tr><th scope="row">Which band gesture sends which key</th><td><span class="tag">Unknown</span></td><td><span class="tag">–</span></td><td><span class="tag warn">Not tested</span></td></tr>
             <tr><th scope="row">Open the app with a gesture</th><td><span class="tag">Unknown</span></td><td><span class="tag">–</span></td><td><span class="tag warn">Not tested</span></td></tr>
@@ -248,20 +255,20 @@
           </tbody>
         </table>
       </div>
-      <p class="fine">To try it on glasses you need Ray-Ban Display software v125 or later, the Meta AI app v272 or later, a Neural Band, a verified Meta developer account and Developer Mode. <a href="https://github.com/trishsai/curlew/blob/main/docs/hardware-validation.md">Hardware checklist</a></p>
+      <p class="fine">To try it on glasses you need Ray-Ban Display software v125 or later, the Meta AI app v272 or later, a Neural Band, a verified Meta developer account with a test account, and Developer Mode. <a href="https://github.com/trishsai/curlew/blob/main/docs/hardware-validation.md">Hardware checklist</a></p>
     </section>
 
     <section class="wrap section" id="audio-first" aria-labelledby="audio-title">
       <header class="section-head">
         <h2 id="audio-title">Audio first, displays later</h2>
-        <p>The first goal is to hear a short answer after reviewing and sending a handwritten question.</p>
+        <p>Open Curlew, write, check, send, and hear a short answer. Built and simulated in a browser; not yet run on glasses.</p>
       </header>
-      <ol>
-        <li>Open Curlew on compatible Ray-Ban Display glasses and use the system handwriting composer with the paired Neural Band.</li>
-        <li>Review the text, send it to your configured provider and request speech.</li>
-        <li>For phone playback, select your headphones in system audio settings. Glasses audio routing still needs hardware testing.</li>
-      </ol>
-      <p class="fine">A future version could show answers on other display glasses through their supported interfaces. Gesture launch, band vibration and real device audio remain unverified. <a href="https://github.com/trishsai/curlew/blob/main/docs/audio-first.md">Read the audio plan</a>.</p>
+      <ul class="outputs">
+        <li class="glass"><h3>On the glasses</h3><p>The answer is read aloud through the system’s speech, with a paged copy on the lens. Documented by Meta, not yet heard on hardware.</p></li>
+        <li class="glass"><h3>On your phone or computer</h3><p>Pair it, press <strong>Start listening</strong>, and answers play through whatever audio it is using, AirPods included. Choose the output on the phone; the glasses can’t route it for you.</p></li>
+        <li class="glass"><h3>Later, other displays</h3><p>A new screen supplies its page size and how to draw. Asking and speech stay the same. None is integrated yet.</p></li>
+      </ul>
+      <p class="fine">A double tap, a buzz on the band and opening by gesture are not documented by Meta, so Curlew opens from the app grid and confirms on screen. <a href="https://github.com/trishsai/curlew/blob/main/docs/setup.md">Step-by-step setup</a></p>
     </section>
 
     <section class="wrap section" id="providers" aria-labelledby="pv-title">
@@ -286,11 +293,11 @@
     <section class="wrap section" id="privacy" aria-labelledby="pr-title">
       <header class="section-head">
         <h2 id="pr-title">Where your words and keys go</h2>
-        <p>Keys stay on a computer you control. Nothing is logged.</p>
+        <p>AI keys never reach a page or a device. Questions and keys are not logged.</p>
       </header>
       <ol class="flow">
         <li class="glass"><h3>Glasses or phone</h3><p>Holds no AI key. Paired with a one-time code, every request signed.</p></li>
-        <li class="glass"><h3>Your computer</h3><p>Runs Curlew. Keys come from your Keychain or environment and never reach the page.</p></li>
+        <li class="glass"><h3>Your computer or your link</h3><p>Holds the key: your Keychain or environment, or your own hosting project’s secrets. An answer waits for a listening phone for ten minutes at most.</p></li>
         <li class="glass"><h3>The provider you chose</h3><p>Receives only the question you approved, plus up to three earlier turns in a follow-up.</p></li>
       </ol>
       <p class="fine">History is off the server: it lives in your browser, and you can delete it. <a href="https://github.com/trishsai/curlew/blob/main/SECURITY.md">Security notes</a></p>
@@ -321,14 +328,15 @@ npm start</pre><button type="button" class="btn small" data-copy="git clone http
         <div data-panel="phone" hidden>
           <ol>
             <li>Open <a data-app href="https://curlew-ask.vercel.app">the web app</a> and add it to your home screen. The simulator works with no setup.</li>
-            <li>To use your own providers, keep Curlew running on your computer, give it an HTTPS tunnel and pair the phone from <strong>Device</strong>.</li>
+            <li>To hear answers from the glasses, pair from <strong>Device</strong>, open <strong>Listen</strong> and press <strong>Start listening</strong>. Keep it open and unlocked.</li>
+            <li>Pairing needs your own link: a password on your hosted copy, or Curlew on your computer behind an HTTPS tunnel. <a href="https://github.com/trishsai/curlew/blob/main/docs/setup.md">Setup guide</a></li>
           </ol>
         </div>
         <div data-panel="glasses" hidden>
           <ol>
-            <li>In the Meta AI app go to <strong>Settings › App Info</strong> and tap the version five times for Developer Mode.</li>
+            <li>Verify a Meta developer account and create its test account, then in the Meta AI app go to <strong>Settings › App Info</strong> and tap the version five times for Developer Mode.</li>
             <li>Under <strong>App Settings › Apps › Web Apps</strong>, choose <strong>Connect Web App</strong> and enter your HTTPS address ending in <code>/glasses.html</code>.</li>
-            <li>Open it from the app grid, write a question and report what happens. <a href="https://github.com/trishsai/curlew/blob/main/docs/hardware-validation.md">The 12-step checklist</a> says what to record.</li>
+            <li>Open it from the app grid, choose <strong>Connect AI</strong> and enter the code from your phone. Write a question and report what happens with <a href="https://github.com/trishsai/curlew/blob/main/docs/hardware-validation.md">the checklist</a>.</li>
           </ol>
         </div>
       </div>
