@@ -1,6 +1,6 @@
 // Leaving the hero, you rise through a bank of evening cloud into the next section. The cloud is
 // drawn from noise in a shader (no video, no image). With a mouse on a wide screen, the demo's step
-// control also rides above it to become the story's dock. On touch screens it does not: a finger
+// control also rides above it to become the story's thread. On touch screens it does not: a finger
 // outruns a travelling control, and two copies of the same labels collide. Everything is a function
 // of scroll position, so it runs backwards too.
 import { motion } from './shared/fx.js';
@@ -151,7 +151,7 @@ function sky(canvas, lite) {
   };
 }
 
-export function cloudbreak({ hero, story, from, open = 0.19 }) {
+export function cloudbreak({ hero, story, from, open }) {
   if (!hero || !story) return;
   const lite = (navigator.deviceMemory ?? 8) <= 4 || (navigator.hardwareConcurrency ?? 8) <= 4 || Boolean(navigator.connection?.saveData);
   const canvas = document.createElement('canvas');
@@ -169,7 +169,7 @@ export function cloudbreak({ hero, story, from, open = 0.19 }) {
   mark.innerHTML = BIRD; // a constant, not page or user text
   document.body.append(mark);
 
-  // the control that travels: the demo's steps becoming the story's dock
+  // the control that travels: the demo's steps becoming the story's thread
   const flies = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 761px)');
   const touch = matchMedia('(pointer: coarse)');
   const rail = story.querySelector('.story-rail');
@@ -180,7 +180,7 @@ export function cloudbreak({ hero, story, from, open = 0.19 }) {
     const chip = document.createElement('span');
     const label = document.createElement('b');
     label.textContent = button.querySelector('span').textContent;
-    chip.append(button.querySelector('svg').cloneNode(true), label);
+    chip.append(button.querySelector('.node').cloneNode(true), label);
     return chip;
   }));
   document.body.append(flyer);
@@ -208,7 +208,7 @@ export function cloudbreak({ hero, story, from, open = 0.19 }) {
 
     // the cloud: rising as the story nears, gone by the time its title should be read
     const start = Math.max(vh * 0.1, storyTop - vh * 0.82);
-    const target = live ? clamp((scrollY - start) / Math.max(1, storyTop + travel * 0.012 - start)) : 0;
+    const target = live ? clamp((scrollY - start) / Math.max(1, storyTop + vh * 0.055 - start)) : 0;
     const dt = eased ? Math.min(64, now - eased) : 16.7;
     shown = !live || touch.matches || Math.abs(target - shown) < 0.002 ? target : shown + (target - shown) * (1 - Math.exp(-dt / 36));
     eased = shown === target ? 0 : now;
@@ -229,7 +229,8 @@ export function cloudbreak({ hero, story, from, open = 0.19 }) {
       mark.style.setProperty('--rise', `${((0.5 - p) * 120).toFixed(1)}px`);
     }
 
-    // the control: leaves the demo as the demo leaves the screen, lands where the dock will be
+    // the control: leaves the demo as the demo leaves the screen, waits above the title while it is read,
+    // then goes down with the falling drop and lands where the thread will be
     const source = from.getBoundingClientRect();
     const leave = source.top + scrollY - 96;
     const land = storyTop + travel * open * 0.9;
@@ -243,12 +244,18 @@ export function cloudbreak({ hero, story, from, open = 0.19 }) {
       const h = rail.offsetHeight;
       const bottom = parseFloat(getComputedStyle(rail).bottom) || 22;
       const dock = { left: (document.documentElement.clientWidth - w) / 2, top: vh - bottom - h, width: w, height: h };
-      const e = ramp(k, 0, 1);
-      flyer.style.width = `${lerp(source.width, dock.width, e)}px`;
-      flyer.style.height = `${lerp(source.height, dock.height, e)}px`;
-      flyer.style.transform = `translate3d(${lerp(source.left, dock.left, e)}px, ${lerp(Math.max(78, source.top), dock.top, ramp(k, 0.12, 1))}px, 0)`;
-      flyer.style.setProperty('--k', ramp(k, 0.3, 0.85).toFixed(3));
-      const chosen = k < 0.5
+      const above = ramp(scrollY, leave, storyTop - vh * 0.04);
+      const opened = (scrollY - storyTop) / (travel * open); // how far the night has opened
+      const fall = ramp(opened, 0.32, 0.88);
+      const turn = ramp(opened, 0.3, 0.8);
+      const width = lerp(source.width, dock.width, fall);
+      const centre = lerp(source.left + source.width / 2, dock.left + dock.width / 2, above);
+      flyer.style.width = `${width}px`;
+      flyer.style.height = `${lerp(source.height, dock.height, fall)}px`;
+      flyer.style.transform = `translate3d(${centre - width / 2}px, ${lerp(Math.max(78, source.top), dock.top, fall)}px, 0)`;
+      flyer.style.setProperty('--k', turn.toFixed(3));
+      flyer.style.setProperty('--land', ramp(opened, 0.6, 0.84).toFixed(3));
+      const chosen = turn < 0.21 // the pill is dark by then, so the change of step is not seen
         ? [...from.querySelectorAll('button')].findIndex((x) => x.getAttribute('aria-checked') === 'true')
         : [...rail.querySelectorAll('button')].findIndex((x) => x.getAttribute('aria-current') === 'true');
       chips.forEach((chip, i) => chip.classList.toggle('on', i === chosen));

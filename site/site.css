@@ -272,6 +272,8 @@ html:has(.lightbox[open]) { overflow: hidden; }
   .cta { padding: var(--s5); }
   .demo-head .seg button { padding: 0 8px; min-height: 36px; }
   .nav-now span { min-width: 0; padding-right: 0; }
+  .nav-pill { gap: 5px; }
+  .nav-now p { gap: 6px; }
   .nav.compact .nav-brand span { display: none; }
   .nav.compact .nav-brand { margin-right: 0; }
   .progress-chip { white-space: nowrap; }
