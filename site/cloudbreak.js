@@ -190,6 +190,7 @@ export function cloudbreak({ hero, story, from, to, open = 0.19 }) {
   let before = 0;
   let pace = 16; // running average frame time while the cloud is up
   let quality = 1; // drops, once and for good, on a device that cannot keep up
+  let eased = 0;
   let shown = 0; // the cloud eases toward the scroll position, so a hard flick still rolls through
   // compile and upload now, so the first scroll does not hitch
   if (draw) (window.requestIdleCallback ?? setTimeout)(() => draw(0.3, 0, night(), 1));
@@ -205,7 +206,9 @@ export function cloudbreak({ hero, story, from, to, open = 0.19 }) {
     // the cloud: rising as the story nears, gone by the time its title should be read
     const start = Math.max(vh * 0.1, storyTop - vh * 0.82);
     const target = live ? clamp((scrollY - start) / Math.max(1, storyTop + travel * 0.012 - start)) : 0;
-    shown = !live || Math.abs(target - shown) < 0.002 ? target : shown + (target - shown) * 0.2;
+    const dt = eased ? Math.min(64, now - eased) : 16.7;
+    shown = !live || Math.abs(target - shown) < 0.002 ? target : shown + (target - shown) * (1 - Math.exp(-dt / 36));
+    eased = shown === target ? 0 : now;
     const p = shown;
     const covering = draw && p > 0.002 && p < 0.998;
     canvas.classList.toggle('on', covering);

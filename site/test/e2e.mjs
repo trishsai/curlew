@@ -15,12 +15,15 @@ const root = fileURLToPath(new URL('../..', import.meta.url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png' };
 let broken = false; // makes the roadmap data fail, to see the error state
 const server = createServer(async (req, res) => {
-  const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  // Stands in for the dashboard's public feed, so the tests never depend on the deployed one.
+  if (path === '/feed/api/public') path = '/data/roadmap.json';
   const base = join(root, path.startsWith('/shared/') ? 'shared' : 'site') + sep;
   const file = normalize(join(base, path.startsWith('/shared/') ? path.slice(8) : path.slice(1) || 'index.html'));
   try {
     if (!file.startsWith(base) || (broken && path.endsWith('roadmap.json'))) throw new Error('no');
-    const body = await readFile(file);
+    let body = await readFile(file);
+    if (file.endsWith('index.html')) body = body.toString().replace(/(<meta name="curlew-studio" content=")[^"]*/, '$1/feed');
     res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
     res.end(body);
   } catch {
@@ -148,6 +151,35 @@ try {
     assert.equal(await js(`document.querySelector('${tabs} [data-value="${value}"]').getAttribute('aria-selected')`), 'true');
   }
   await until(`document.getElementById('shot-img').complete && document.getElementById('shot-img').naturalWidth > 0`, 'phone screenshot');
+
+  step('milestones: rapid clicks, and scrolling either way while open');
+  await js(`document.getElementById('roadmap').scrollIntoView({ behavior: 'instant' })`);
+  await sleep(600);
+  const row = `document.querySelector('#road > li:nth-child(3) details')`;
+  const height = () => js(`Math.round(${row}.getBoundingClientRect().height)`);
+  if (await js(`${row}.open`)) { await js(`${row}.open = false`); await sleep(400); }
+  const closed = await height();
+  for (let i = 0; i < 9; i++) { await js(`${row}.querySelector('summary').click()`); await sleep(25); }
+  await sleep(450);
+  assert.equal(await js(`${row}.open`), true, 'an odd number of clicks leaves it open');
+  const opened = await height();
+  assert.ok(opened > closed + 40, `open to its full height after rapid clicks (${closed} to ${opened})`);
+  for (const [distance, speed] of [[300, 250], [-300, 250], [900, 4000], [-600, 4000], [500, 4000], [-800, 4000]]) {
+    const from = await js('scrollY');
+    await send('Input.synthesizeScrollGesture', { x: 700, y: 450, yDistance: -distance, speed, gestureSourceType: 'mouse', preventFling: true });
+    await sleep(60);
+    assert.ok(Math.sign((await js('scrollY')) - from) === Math.sign(distance), `the page follows a ${distance}px gesture`);
+  }
+  assert.equal(await height(), opened, 'scrolling does not disturb the open row');
+  await js(`${row}.querySelector('summary').click()`);
+  await sleep(450);
+  assert.equal(await height(), closed, 'and it closes back to where it started');
+
+  step('moving the pointer does not restyle the whole page');
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 400, y: 400 });
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 460, y: 430 });
+  await sleep(100);
+  assert.doesNotMatch(await js(`document.documentElement.getAttribute('style') ?? ''`), /cursor/, 'no per-move variable on the root');
 
   step('keyboard: skip link, then tab through the hero');
   await scrollTo(0);

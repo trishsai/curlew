@@ -22,6 +22,19 @@ export const motion = {
 if (paused) document.documentElement.dataset.motion = 'off';
 calm.addEventListener('change', announce);
 
+/** Runs `work` once per frame with the newest event, however fast the mouse reports. */
+function perFrame(work) {
+  let latest = null;
+  let queued = false;
+  const run = () => { queued = false; if (latest) work(latest); };
+  const handler = (e) => {
+    latest = e;
+    if (!queued) { queued = true; requestAnimationFrame(run); }
+  };
+  handler.cancel = () => { latest = null; };
+  return handler;
+}
+
 // One frame loop for every spring.
 const moving = new Set();
 let last = 0;
@@ -155,8 +168,7 @@ function pointerLight() {
     s.ry.set(ry);
   };
 
-  addEventListener('pointermove', (e) => {
-    const root = document.documentElement;
+  const follow = perFrame((e) => {
     const nx = e.clientX / innerWidth - 0.5;
     const ny = e.clientY / innerHeight - 0.5;
     const sky = document.querySelector('.sky');
@@ -164,7 +176,6 @@ function pointerLight() {
       sky.style.setProperty('--px', nx.toFixed(3));
       sky.style.setProperty('--py', ny.toFixed(3));
     }
-    root.style.setProperty('--cursor-x', `${e.clientX}px`);
 
     const lit = e.target.closest?.(LIT);
     if (lit) {
@@ -190,9 +201,11 @@ function pointerLight() {
       const max = Number(card.dataset.tilt) || 5;
       lean(card, -((e.clientY - r.top) / r.height - 0.5) * max, ((e.clientX - r.left) / r.width - 0.5) * max);
     }
-  }, { passive: true });
+  });
+  addEventListener('pointermove', follow, { passive: true });
 
   document.documentElement.addEventListener('pointerleave', () => {
+    follow.cancel();
     if (magnet) pull(magnet, 0, 0);
     if (tilted) lean(tilted, 0, 0);
     magnet = tilted = null;
@@ -249,7 +262,7 @@ function dock() {
     for (const item of open?.children ?? []) item.style.removeProperty('--mag');
     open = null;
   };
-  addEventListener('pointermove', (e) => {
+  const follow = perFrame((e) => {
     const box = hovers.matches && !calm.matches ? e.target.closest?.('[data-dock]') : null;
     if (open && open !== box) rest();
     if (!box) return;
@@ -262,8 +275,9 @@ function dock() {
       const near = Math.max(0, 1 - Math.abs(away) / 110);
       item.style.setProperty('--mag', (1 + near * near * 0.14).toFixed(3));
     }
-  }, { passive: true });
-  document.documentElement.addEventListener('pointerleave', rest);
+  });
+  addEventListener('pointermove', follow, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { follow.cancel(); rest(); });
 }
 
 let started = false;
