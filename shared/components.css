@@ -232,20 +232,51 @@ select.field option { background: var(--surface-solid); color: var(--ink); }
 
 @keyframes breathe { 50% { opacity: 0.45; } }
 
-/* ---------- the bunny (bunny.js) ---------- */
-.bunny { position: fixed; bottom: 0; z-index: 25; pointer-events: none; animation: bunny-up 760ms var(--ease-bounce) both; }
-.bunny svg { display: block; overflow: visible; filter: drop-shadow(0 -4px 12px rgb(30 50 120 / 0.22)); }
-.bunny.going { translate: 0 105%; transition: translate 420ms var(--ease-in-out); }
-.bunny .ear, .bunny .head, .bunny .paws { fill: light-dark(#ffffff, #dbe4fb); }
-.bunny .inner, .bunny .nose { fill: #f29fc2; }
-.bunny .eyes { fill: #131a36; transform-box: fill-box; transform-origin: center; animation: bunny-blink 2.6s 900ms ease-in-out infinite; }
-.bunny .mouth { fill: none; stroke: #131a36; stroke-width: 1.4; stroke-linecap: round; }
-.bunny .puff { fill: light-dark(#e6eeff, #31406b); }
-.bunny .ear-flop { transform-box: fill-box; transform-origin: 15% 90%; animation: bunny-twitch 3.1s 1.2s ease-in-out infinite; }
-.bunny-body { animation: bunny-look 4.2s 700ms ease-in-out both; }
-@keyframes bunny-up { from { translate: 0 105%; } }
-@keyframes bunny-blink { 0%, 90%, 100% { scale: 1; } 94% { scale: 1 0.12; } }
-@keyframes bunny-twitch { 0%, 78%, 100% { rotate: 0deg; } 84% { rotate: 11deg; } 90% { rotate: -4deg; } }
-@keyframes bunny-look { 30% { translate: -3px 0; } 62% { translate: 3px -2px; } }
+/* ---------- the hidden bunny (bunny.js) ---------- */
+.bunny { position: fixed; top: 0; left: 0; z-index: 44; width: 64px; height: 55px; pointer-events: none; transform-origin: 50% 100%; }
+.bunny svg { display: block; overflow: visible; filter: drop-shadow(0 3px 7px rgb(34 42 110 / 0.3)); }
+.bunny[data-face="left"] svg { scale: -1 1; }
+.bunny .coat { fill: light-dark(#f7f9ff, #d5ddfc); stroke: light-dark(#7d87c9, #8d99d8); stroke-width: 1.1; }
+.bunny .far { fill: light-dark(#d5dcfa, #a3ade2); stroke: light-dark(#7d87c9, #8d99d8); stroke-width: 1.1; }
+.bunny .shade { fill: light-dark(#dfe0fa, #b7bbea); }
+.bunny .line { fill: none; stroke: light-dark(#6f79bd, #5f69ab); stroke-width: 1.2; stroke-linecap: round; }
+.bunny .rose { fill: #f29fc2; }
+.bunny .soft { opacity: 0.85; }
+.bunny .cheek { opacity: 0.55; }
+.bunny .ink { fill: #151d45; }
+.bunny .glint { fill: #fff; }
+.bunny .crumb { fill: #a9bbff; opacity: 0; }
+.bunny .crumb:nth-child(2) { fill: #f2a7c9; }
+.bunny :is(.ear, .head, .hind, .paw, .tail, .eye, .nose, .cheek, .crumb) { transform-box: fill-box; transform-origin: center; }
+.bunny .ear-near { transform-origin: 65% 95%; }
+.bunny .ear-far { transform-origin: 90% 95%; }
+.bunny .head { transform-origin: 20% 75%; }
+.bunny[data-phase="sniffing"] .head { animation: bunny-sniff 500ms ease-in-out 3; }
+.bunny[data-phase="sniffing"] .nose { animation: bunny-nose 170ms ease-in-out infinite alternate; }
+.bunny[data-phase="sniffing"] .ear-near { animation: bunny-perk 750ms ease-in-out 2; }
+.bunny[data-phase="nibbling"] .head { animation: bunny-nibble 360ms ease-in-out infinite; }
+.bunny[data-phase="nibbling"] .cheek { animation: bunny-chew 180ms ease-in-out infinite alternate; }
+.bunny[data-phase="nibbling"] .crumb { animation: bunny-crumb 720ms ease-out infinite; }
+.bunny[data-phase="nibbling"] .crumb:nth-child(2) { animation-delay: 240ms; }
+.bunny[data-phase="nibbling"] .crumb:nth-child(3) { animation-delay: 480ms; }
+.bunny[data-phase="nibbling"] .ear { animation: bunny-bob 360ms ease-in-out infinite; }
+.bunny[data-phase="sitting"] svg { animation: bunny-breathe 1.9s ease-in-out infinite; }
+.bunny[data-phase="sitting"] .ear-near { animation: bunny-flick 2.3s ease-in-out infinite; }
+.bunny[data-phase="sitting"] .eye { animation: bunny-blink 2.7s 600ms ease-in-out infinite; }
+.bunny[data-phase="sitting"] .tail { animation: bunny-wag 1.6s 900ms ease-in-out infinite; }
+.bunny[data-phase="startled"] .ear-near { rotate: 14deg; }
+.bunny[data-phase="startled"] .ear-far { rotate: 22deg; }
+.bunny[data-phase="startled"] .eye { scale: 1.35; }
+@keyframes bunny-sniff { 50% { translate: 2.5px 1px; rotate: 5deg; } }
+@keyframes bunny-nose { to { scale: 1.4 1.15; } }
+@keyframes bunny-perk { 45% { rotate: 12deg; } }
+@keyframes bunny-nibble { 45% { translate: 3px 2px; rotate: 9deg; scale: 1.04 0.95; } }
+@keyframes bunny-chew { to { scale: 1.45 1.3; opacity: 0.8; } }
+@keyframes bunny-crumb { 0% { opacity: 0; translate: 0 0; } 20% { opacity: 1; } 100% { opacity: 0; translate: 9px 11px; scale: 0.4; } }
+@keyframes bunny-bob { 45% { rotate: 6deg; } }
+@keyframes bunny-breathe { 50% { translate: 0 -1px; } }
+@keyframes bunny-flick { 0%, 70%, 100% { rotate: 0deg; } 78% { rotate: -16deg; } 86% { rotate: 6deg; } }
+@keyframes bunny-blink { 0%, 90%, 100% { scale: 1; } 94% { scale: 1 0.1; } }
+@keyframes bunny-wag { 0%, 60%, 100% { translate: 0 0; } 70% { translate: -2px -1px; } 80% { translate: 1px 0; } }
 @media (prefers-reduced-motion: reduce) { .bunny { display: none; } }
 @media (forced-colors: active) { .bunny { display: none; } }

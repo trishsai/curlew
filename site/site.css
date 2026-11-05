@@ -189,8 +189,6 @@ h1 span { display: inline-block; animation: focus-in 760ms calc(80ms + var(--i) 
 .foot { display: grid; gap: var(--s2); padding-block: var(--s7) var(--s6); color: var(--muted); font-size: var(--text-s); }
 .foot img { vertical-align: -5px; margin-right: 4px; }
 .foot a { color: inherit; }
-.foot .switch { justify-content: flex-start; gap: var(--s3); width: fit-content; font-weight: 560; }
-@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) { .foot .bunny-choice { display: none; } }
 
 /* Light passes once across a surface as you reach it. */
 .meter, .cta { position: relative; overflow: hidden; }
