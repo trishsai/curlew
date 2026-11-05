@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Curlew: write a question with your finger</title>
+  <meta name="description" content="Curlew is an open concept for asking AI quietly: write with your finger wearing a neural wristband, then read or hear a short answer. Not yet a working app.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f4f7f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a161a" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="Curlew: write a question with your finger">
+  <meta property="og:description" content="An open concept and roadmap for quiet, handwritten AI questions on display glasses.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://trace-thought-assistant.peakedmap64.chatgpt.site/assets/social.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="bar">
+    <div class="wrap bar-in">
+      <a class="home" href="#top" aria-label="Curlew home"><img src="assets/logo.svg" alt="" width="125" height="34"></a>
+      <nav aria-label="Page">
+        <a href="#how">How it works</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="#feasibility">Feasibility</a>
+        <a href="#landscape">Landscape</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div id="top"></div>
+    <section class="wrap hero">
+      <h1>Ask without saying a word.</h1>
+      <p class="lede">Curlew is a proposed app for Meta Ray-Ban Display and Neural Band. Write a question with your fingertip, check the text, and get a short answer you can read or hear.</p>
+      <div class="actions">
+        <a class="btn primary" href="#roadmap">See the roadmap</a>
+        <a class="btn" href="#feasibility">What is still unproven</a>
+      </div>
+      <p class="note">Early stage. A local simulator exists; nothing has been tested on glasses. Independent project, not affiliated with or endorsed by Meta.</p>
+    </section>
+
+    <section class="wrap" id="how" aria-labelledby="how-h">
+      <h2 id="how-h" class="sr">How it works</h2>
+      <div class="demo" data-step="3">
+        <div class="surface">
+          <!--trail--><svg class="trail" viewBox="-8 16 379 226" role="img" aria-label="Finger-written words: why orange moon?"><g><path style="--i:0" pathLength="1" transform="translate(0 0)" d="M0 60L10 100L20 70L30 100L40 60"/><path style="--i:1" pathLength="1" transform="translate(52 0)" d="M0 30V100"/><path style="--i:2" pathLength="1" transform="translate(52 0)" d="M0 74C6 57 26 56 26 76V100"/><path style="--i:3" pathLength="1" transform="translate(90 0)" d="M0 60L14 96"/><path style="--i:4" pathLength="1" transform="translate(90 0)" d="M28 60L12 116C9 128 4 130 0 127"/><path style="--i:5" pathLength="1" transform="translate(148 0)" d="M16 60C-5 60 -5 100 15 100C35 100 35 62 14 60"/><path style="--i:6" pathLength="1" transform="translate(190 0)" d="M0 60V100"/><path style="--i:7" pathLength="1" transform="translate(190 0)" d="M0 76C3 64 11 58 20 62"/><path style="--i:8" pathLength="1" transform="translate(222 0)" d="M26 68C18 54 0 62 0 82C0 104 20 104 26 90"/><path style="--i:9" pathLength="1" transform="translate(222 0)" d="M26 60V100"/><path style="--i:10" pathLength="1" transform="translate(260 0)" d="M0 60V100"/><path style="--i:11" pathLength="1" transform="translate(260 0)" d="M0 74C6 57 26 56 26 76V100"/><path style="--i:12" pathLength="1" transform="translate(298 0)" d="M26 68C18 54 0 62 0 80C0 100 18 102 26 88"/><path style="--i:13" pathLength="1" transform="translate(298 0)" d="M26 60V114C26 132 10 134 2 126"/><path style="--i:14" pathLength="1" transform="translate(336 0)" d="M1 80H27C28 54 0 54 0 80C0 103 18 108 27 93"/><path style="--i:15" pathLength="1" transform="translate(82.5 116)" d="M0 60V100"/><path style="--i:16" pathLength="1" transform="translate(82.5 116)" d="M0 74C4 57 21 56 21 76V100"/><path style="--i:17" pathLength="1" transform="translate(82.5 116)" d="M21 74C25 57 42 56 42 76V100"/><path style="--i:18" pathLength="1" transform="translate(136.5 116)" d="M16 60C-5 60 -5 100 15 100C35 100 35 62 14 60"/><path style="--i:19" pathLength="1" transform="translate(178.5 116)" d="M16 60C-5 60 -5 100 15 100C35 100 35 62 14 60"/><path style="--i:20" pathLength="1" transform="translate(220.5 116)" d="M0 60V100"/><path style="--i:21" pathLength="1" transform="translate(220.5 116)" d="M0 74C6 57 26 56 26 76V100"/><path style="--i:22" pathLength="1" transform="translate(258.5 116)" d="M0 46C3 27 23 29 22 45C21 60 10 61 10 79"/><path style="--i:23" pathLength="1" transform="translate(258.5 116)" d="M10 97L10.4 99"/></g></svg><!--/trail-->
+          <p><img src="assets/band.svg" alt="" width="94" height="38">Band on your wrist, writing on a table or your leg</p>
+        </div>
+        <div class="lens">
+          <div class="screen" data-for="0"><p class="dim">Text field open</p><p class="big">Start writing<span class="caret" aria-hidden="true"></span></p></div>
+          <div class="screen" data-for="1"><p class="dim">Check your question</p><p class="big">why orange moon?</p><p class="chips" aria-hidden="true"><span class="on">Send</span><span>Rewrite</span></p></div>
+          <div class="screen" data-for="2"><p class="dim">why orange moon?</p><p class="big">Asking your model</p><p class="meter" aria-hidden="true"><i></i></p></div>
+          <div class="screen" data-for="3"><p class="dim">why orange moon?</p><p class="big">A low moon’s light crosses more air. Blue scatters away, leaving orange.</p></div>
+        </div>
+      </div>
+      <div class="steps" role="group" aria-label="Show a step">
+        <button type="button" data-go="0" aria-pressed="false">Write</button>
+        <button type="button" data-go="1" aria-pressed="false">Recognize</button>
+        <button type="button" data-go="2" aria-pressed="false">Ask AI</button>
+        <button type="button" data-go="3" aria-pressed="true">Reply</button>
+      </div>
+      <div class="captions">
+        <p data-for="0">You draw printed letters with a fingertip while wearing the band. Meta’s band and glasses read the movement; no camera looks at your hand.</p>
+        <p data-for="1">Meta’s system composer turns the writing into text. A web app receives only the finished text, never individual keystrokes. You confirm before anything is sent.</p>
+        <p data-for="2">Curlew would send that text through its own small server to an AI provider’s API. This part does not exist yet.</p>
+        <p data-for="3">The answer stays short enough to glance at on the lens. Web apps can also read it aloud through the glasses’ speaker.</p>
+      </div>
+      <p class="demo-foot"><span>Illustration, not a screenshot. The answer is a sample.</span> <button type="button" class="btn small" id="speak" hidden>Hear the sample reply</button></p>
+    </section>
+
+    <section class="wrap" id="roadmap" aria-labelledby="road-h">
+      <div class="head">
+        <h2 id="road-h">Roadmap</h2>
+        <p>Six milestones, in order of what blocks what. No dates until the second one passes. Your checks are saved in this browser only; they don’t show the project’s real status.</p>
+      </div>
+      <div class="progress">
+        <label for="meter"><span id="count">0 of 18 tasks checked</span></label>
+        <progress id="meter" max="18" value="0"></progress>
+        <button type="button" class="btn small" id="reset" disabled>Reset checks</button>
+      </div>
+      <p class="undo" id="undo" hidden>Checks cleared. <button type="button" class="link">Undo</button></p>
+      <noscript><p>Checking off tasks needs JavaScript. The plan below still reads in full.</p></noscript>
+      <ol class="miles">
+        <li class="mile" id="m1" data-name="Frame">
+          <div class="mile-head"><h3>1. Frame one use</h3><p class="state">Can start now</p></div>
+          <p>One person, one repeated moment where speaking is awkward.</p>
+          <ul>
+            <li><label><input type="checkbox" id="t1a"> Pick the first audience and situation</label></li>
+            <li><label><input type="checkbox" id="t1b"> Decide what is stored and how it is deleted</label></li>
+            <li><label><input type="checkbox" id="t1c"> Interview 8 to 12 likely users</label></li>
+          </ul>
+          <p class="done">Milestone: a one-page brief.</p>
+        </li>
+        <li class="mile gate" id="m2" data-name="Prove access" data-needs="m1">
+          <div class="mile-head"><h3>2. Prove platform access</h3><p class="state"></p></div>
+          <p class="dep">Depends on milestone 1. Everything after this depends on it.</p>
+          <ul>
+            <li><label><input type="checkbox" id="t2a"> Verify the developer account and device versions</label></li>
+            <li><label><input type="checkbox" id="t2b"> Receive handwritten text in a test web app on hardware</label></li>
+            <li><label><input type="checkbox" id="t2c"> Round-trip it to an AI API and show and speak the reply</label></li>
+          </ul>
+          <p class="done">Milestone: the loop works on real glasses, or the blocker is written down.</p>
+        </li>
+        <li class="mile" id="m3" data-name="Test the flow" data-needs="m1">
+          <div class="mile-head"><h3>3. Test the flow</h3><p class="state"></p></div>
+          <p class="dep">Depends on milestone 1. Can run alongside milestone 2.</p>
+          <ul>
+            <li><label><input type="checkbox" id="t3a"> Sketch write, check, wait, reply and error screens at 600&nbsp;×&nbsp;600</label></li>
+            <li><label><input type="checkbox" id="t3b"> Build a clickable prototype</label></li>
+            <li><label><input type="checkbox" id="t3c"> Watch 8 people use it without coaching</label></li>
+          </ul>
+          <p class="done">Milestone: confusion points are listed and fixed.</p>
+        </li>
+        <li class="mile" id="m4" data-name="Glasses app" data-needs="m2 m3">
+          <div class="mile-head"><h3>4. Build the glasses app</h3><p class="state"></p></div>
+          <p class="dep">Depends on milestones 2 and 3.</p>
+          <ul>
+            <li><label><input type="checkbox" id="t4a"> Ship confirm, rewrite, cancel and error states</label></li>
+            <li><label><input type="checkbox" id="t4b"> Put provider keys on a server, never in the app</label></li>
+            <li><label><input type="checkbox" id="t4c"> Cap usage and cost per person</label></li>
+          </ul>
+          <p class="done">Milestone: someone new gets an answer and can recover from an error.</p>
+        </li>
+        <li class="mile" id="m5" data-name="Phone history" data-needs="m4">
+          <div class="mile-head"><h3>5. Add phone history</h3><p class="state"></p></div>
+          <p class="dep">Depends on milestone 4.</p>
+          <ul>
+            <li><label><input type="checkbox" id="t5a"> Save, search and delete past questions</label></li>
+            <li><label><input type="checkbox" id="t5b"> Show which provider received each one</label></li>
+            <li><label><input type="checkbox" id="t5c"> Remember words you often correct, with a reset</label></li>
+          </ul>
+          <p class="done">Milestone: a saved answer is findable a week later.</p>
+        </li>
+        <li class="mile" id="m6" data-name="Pilot" data-needs="m5">
+          <div class="mile-head"><h3>6. Pilot and decide</h3><p class="state"></p></div>
+          <p class="dep">Depends on milestone 5.</p>
+          <ul>
+            <li><label><input type="checkbox" id="t6a"> Pilot with 10 to 20 people on their own glasses</label></li>
+            <li><label><input type="checkbox" id="t6b"> Measure correction rate and time to answer</label></li>
+            <li><label><input type="checkbox" id="t6c"> Decide: continue, change direction or stop</label></li>
+          </ul>
+          <p class="done">Milestone: targets are 80% of prompts usable unedited and answers in under 15 seconds.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="wrap" id="feasibility" aria-labelledby="feas-h">
+      <div class="head">
+        <h2 id="feas-h">Architecture and feasibility</h2>
+        <p>Checked against Meta’s developer pages in December 2026. Nothing here has been tested on hardware.</p>
+      </div>
+      <ol class="arch">
+        <li><strong>Neural Band</strong><span>Finger movement becomes input. Built by Meta.</span></li>
+        <li><strong>System composer</strong><span>Hands the web app finished text. Documented by Meta.</span></li>
+        <li class="ours"><strong>Curlew web app</strong><span>Confirm, wait, reply. To build.</span></li>
+        <li class="ours"><strong>Curlew server</strong><span>Holds API keys, limits cost. To build.</span></li>
+        <li><strong>AI provider</strong><span>Returns a short answer through its API.</span></li>
+        <li><strong>Lens and speaker</strong><span>600&nbsp;×&nbsp;600 display, or speech synthesis.</span></li>
+      </ol>
+      <div class="scroll" tabindex="0" role="region" aria-label="Claims and risks">
+        <table>
+          <thead><tr><th scope="col">Question</th><th scope="col">Status</th><th scope="col">What it means for Curlew</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Can a web app receive handwriting?</th><td><span class="tag yes">Documented</span></td><td>Yes, through the <a href="https://wearables.developer.meta.com/docs/develop/webapps/build/input-and-navigation">system composer</a>. Text arrives only once committed.</td></tr>
+            <tr><th scope="row">Can it call an AI service?</th><td><span class="tag part">Partly documented</span></td><td><a href="https://developers.meta.com/wearables/web-apps/">fetch and WebSocket</a> are listed. Rules for third-party domains are not.</td></tr>
+            <tr><th scope="row">Can it speak the answer?</th><td><span class="tag yes">Documented</span></td><td><a href="https://wearables.developer.meta.com/docs/develop/webapps/build/text-to-speech/">Speech synthesis</a> with a single US English voice.</td></tr>
+            <tr><th scope="row">Can we train on raw muscle signals?</th><td><span class="tag no">Not documented</span></td><td>No public access found. Personalization would mean remembering your corrections, not retraining the decoder.</td></tr>
+            <tr><th scope="row">Can people install it?</th><td><span class="tag part">Gated</span></td><td><a href="https://developers.meta.com/wearables/faq/">Submissions are open</a>, with review and account verification. Web apps run only on Ray-Ban Display.</td></tr>
+            <tr><th scope="row">Can you bring your AI subscription?</th><td><span class="tag part">ChatGPT only, preview</span></td><td>OpenAI documents a <a href="https://developers.openai.com/siwc/token-sharing-open-source">preview for open-source, locally run apps</a> to use a ChatGPT plan; not built here. Anthropic <a href="https://code.claude.com/docs/en/legal-and-compliance">does not allow it</a> for Claude plans. Both work with API keys, billed separately.</td></tr>
+            <tr><th scope="row">Is it different enough?</th><td><span class="tag no">Biggest risk</span></td><td>Meta already pairs neural handwriting with Meta AI. Curlew has to win on model choice, history and follow-through.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="wrap" id="landscape" aria-labelledby="land-h">
+      <div class="head">
+        <h2 id="land-h">Who is nearby</h2>
+        <p>A short scan of the closest products, not a full census. Features and availability are as each source reported them; we have not tested them.</p>
+      </div>
+      <dl class="near">
+        <div><dt><a href="https://www.meta.com/help/ai-glasses/1809764829519902/">Meta Neural Handwriting and Meta AI</a></dt><dd>The direct overlap: write on a surface, ask Meta’s assistant.</dd></div>
+        <div><dt><a href="https://www.engadget.com/wearables/even-realities-g2-smart-glasses-can-be-controlled-with-a-smart-ring-151500125.html">Even Realities G2 and R1</a></dt><dd>Display glasses with an assistant, controlled by voice, touch or a ring.</dd></div>
+        <div><dt><a href="https://uploadvr.com/mudra-link-is-a-200-meta-neural-wristband-alternative-for-any-device">Mudra Link</a></dt><dd>A neural wristband for gesture control of other devices.</dd></div>
+        <div><dt><a href="https://www.digitaltrends.com/cool-tech/san-francisco-startup-tacit-turns-silent-speech-into-text-via-radio-signals">Tacit</a></dt><dd>Announced headphones that read mouthed words; reported to ship in 2027.</dd></div>
+        <div><dt><a href="https://xnote.ai/">XNote</a> and <a href="https://www.myscript.com/notes/">MyScript Notes</a></dt><dd>Handwriting recognition with AI, using a pen or stylus.</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <p>Curlew is a working name and has not had legal trademark clearance. Meta, Ray-Ban and Neural Band belong to their owners; this project is not affiliated with them.</p>
+    <p>No license has been chosen yet, so all rights are reserved for now.</p>
+  </footer>
+</body>
+</html>

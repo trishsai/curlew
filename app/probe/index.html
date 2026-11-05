@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curlew hardware probe</title>
+<!-- Static page with no keys and no network calls. Host it on HTTPS to run docs/hardware-validation.md. -->
+<style>
+  body { margin: 0; background: #000; color: #eafff9; font: 18px/1.4 system-ui, sans-serif; }
+  main { display: grid; gap: 8px; padding: 24px; height: 100dvh; box-sizing: border-box; grid-template-rows: auto auto 1fr; }
+  input, button { font: inherit; min-height: 48px; border-radius: 12px; border: 1px solid #3d6068; background: #08191f; color: inherit; padding: 0 16px; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+  .row { display: flex; gap: 8px; }
+  ol { margin: 0; overflow: auto; font-size: 15px; }
+</style>
+</head>
+<body>
+<main>
+  <input id="field" type="text" aria-label="Test text field" placeholder="Select, then write">
+  <div class="row"><button id="speak">Speak</button><button id="stop">Stop</button><button id="store">Storage</button></div>
+  <ol id="log" reversed></ol>
+</main>
+<script>
+  const log = (text) => {
+    const li = document.createElement('li');
+    li.textContent = `${(performance.now() / 1000).toFixed(2)}s ${text}`;
+    document.getElementById('log').prepend(li);
+  };
+  log(`viewport ${innerWidth}x${innerHeight} @${devicePixelRatio}`);
+  log(`speech ${'speechSynthesis' in window}, fetch ${'fetch' in window}`);
+  for (const type of ['keydown', 'keyup']) addEventListener(type, (e) => log(`${type} "${e.key}" repeat=${e.repeat}`));
+  for (const type of ['click', 'dblclick', 'contextmenu', 'popstate', 'pagehide', 'visibilitychange']) addEventListener(type, () => log(type));
+  const field = document.getElementById('field');
+  for (const type of ['focus', 'blur', 'input', 'change', 'compositionend']) field.addEventListener(type, () => log(`field ${type} "${field.value}"`));
+  const items = [...document.querySelectorAll('input, button')];
+  addEventListener('keydown', (e) => {
+    if (!e.key.startsWith('Arrow')) return;
+    const step = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1;
+    items[(items.indexOf(document.activeElement) + step + items.length) % items.length].focus();
+  });
+  document.getElementById('speak').onclick = () => {
+    const u = new SpeechSynthesisUtterance('Curlew speech test. One, two, three.');
+    u.onstart = () => log('speech start');
+    u.onend = () => log('speech end');
+    u.onerror = (e) => log(`speech error ${e.error}`);
+    speechSynthesis.speak(u);
+  };
+  document.getElementById('stop').onclick = () => speechSynthesis.cancel();
+  document.getElementById('store').onclick = () => {
+    try {
+      log(`previous value: ${localStorage.getItem('curlew.probe')}`);
+      localStorage.setItem('curlew.probe', new Date().toISOString());
+      log('storage write ok');
+    } catch (e) { log(`storage failed ${e.name}`); }
+  };
+  history.pushState({}, '');
+  items[0].focus();
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+.DS_Store
+._*
+
+# Local credentials and generated files
+.env
+.env.*
+!.env.example
+node_modules/
+coverage/
+*.log

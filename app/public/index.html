@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Curlew simulator</title>
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/site/styles.css">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <header class="wrap top desk">
+    <img src="/site/assets/logo.svg" alt="Curlew" width="125" height="34">
+    <p class="badge">Simulator. No glasses or band connected.</p>
+  </header>
+  <main class="wrap bench">
+    <h1 class="sr">Curlew simulator</h1>
+
+    <section class="stage" aria-label="Glasses display">
+      <div class="lens-app">
+        <div data-screen="idle">
+          <p class="dim">Ask a question</p>
+          <label class="sr" for="composer">Your question</label>
+          <textarea id="composer" rows="3" maxlength="500" data-focus placeholder="Write here"></textarea>
+          <div class="row"><button type="button" id="review-btn" class="key primary">Review</button></div>
+        </div>
+        <div data-screen="review" hidden>
+          <p class="dim">Check before sending</p>
+          <label class="sr" for="draft">Question to send</label>
+          <textarea id="draft" rows="3" maxlength="500"></textarea>
+          <p class="hint" id="changes" hidden><span></span> <button type="button" class="inline" id="keep">Keep original</button></p>
+          <p class="hint" id="destination"></p>
+          <div class="row">
+            <button type="button" class="key primary" id="send" data-focus>Send</button>
+            <button type="button" class="key" data-discard>Discard</button>
+          </div>
+        </div>
+        <div data-screen="sending" hidden>
+          <p class="dim echo"></p>
+          <p class="big">Asking…</p>
+          <div class="row"><button type="button" class="key" id="cancel" data-focus>Cancel</button></div>
+        </div>
+        <div data-screen="reply" hidden>
+          <p class="dim echo"></p>
+          <p class="big" id="answer"></p>
+          <p class="hint" id="meta"></p>
+          <div class="row">
+            <button type="button" class="key" id="more" data-focus>More</button>
+            <button type="button" class="key" id="speak">Read aloud</button>
+            <button type="button" class="key" data-discard>New</button>
+          </div>
+        </div>
+        <div data-screen="error" hidden>
+          <p class="dim echo"></p>
+          <p class="big" id="problem"></p>
+          <div class="row">
+            <button type="button" class="key primary" id="retry" data-focus>Back to question</button>
+            <button type="button" class="key" data-discard>Discard</button>
+          </div>
+        </div>
+      </div>
+      <p class="sr" id="announce" role="status"></p>
+    </section>
+
+    <aside class="panel desk">
+      <section id="controls" aria-labelledby="sim-h">
+        <h2 id="sim-h">Simulated input</h2>
+        <p>Stands in for handwriting. These fill the question as if the composer had committed it.</p>
+        <div class="row">
+          <button type="button" class="btn small" data-sample="0">Write a question</button>
+          <button type="button" class="btn small" data-sample="1">Write it with a mistake</button>
+          <button type="button" class="btn small" data-sample="2">Write another</button>
+        </div>
+        <p>Band keys that Meta documents, plus system Back.</p>
+        <div class="row">
+          <button type="button" class="btn small" data-key="ArrowLeft">Left</button>
+          <button type="button" class="btn small" data-key="ArrowUp">Up</button>
+          <button type="button" class="btn small" data-key="ArrowDown">Down</button>
+          <button type="button" class="btn small" data-key="ArrowRight">Right</button>
+          <button type="button" class="btn small" data-key="Enter">Select</button>
+          <button type="button" class="btn small" data-back>Back</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="ai-h">
+        <h2 id="ai-h">Who answers</h2>
+        <label for="provider">Provider</label>
+        <select id="provider"><option value="mock">Simulated reply (offline, no AI)</option></select>
+        <p id="provider-note"></p>
+      </section>
+
+      <section aria-labelledby="privacy-h">
+        <h2 id="privacy-h">Privacy</h2>
+        <label class="check"><input type="checkbox" id="opt-history"> Save history in this browser</label>
+        <label class="check"><input type="checkbox" id="opt-learning"> Remember my corrections</label>
+        <p>Both are off until you turn them on. Only the question you confirm is sent to the provider.</p>
+        <ul id="history" class="list" aria-label="Saved history"></ul>
+        <ul id="rules" class="list" aria-label="Saved corrections"></ul>
+        <button type="button" class="btn small" id="erase">Erase all saved data</button>
+        <p id="erased" role="status"></p>
+      </section>
+    </aside>
+  </main>
+</body>
+</html>
