@@ -66,6 +66,20 @@ The simulator supplies sample text and keyboard gestures. The app can suggest co
 
 Screenshots show the local simulator and website. They were not captured on physical glasses.
 
+## Experience
+
+| 01 · Write | 02 · Review | 03 · Listen |
+| --- | --- | --- |
+| Enter a question using the system composer or simulator. | Check the recognized text before sending. | Read the answer or use speech synthesis. |
+
+<details>
+<summary>More interface previews</summary>
+
+<img src="docs/visuals/review.png" alt="Question review in the local simulator" width="640">
+<img src="docs/visuals/mobile.png" alt="Responsive mobile simulator layout" width="320">
+
+</details>
+
 ## Project map
 
 | Path | Purpose |
@@ -92,7 +106,7 @@ The browser test requires Chrome. Set `CHROME` to its executable path if needed.
 
 ## Contributing
 
-Bug reports, accessibility improvements, documentation and reproducible hardware results are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before opening an issue or pull request.
+Bug reports, accessibility improvements, documentation and reproducible hardware results are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before opening an issue or pull request. See [funding setup](docs/funding.md) for sponsorship configuration.
 
 ## License
 

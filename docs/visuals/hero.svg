@@ -1,39 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="title desc">
-<title id="title">Curlew — Ask without saying a word</title>
-<desc id="desc">A brand illustration showing a handwritten question and a short response on a display lens.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="460" viewBox="0 0 1200 460" role="img" aria-labelledby="title desc">
+<title id="title">Curlew</title>
+<desc id="desc">Ask without saying a word. An illustrated handwritten question and a sample answer on a glass display.</desc>
 <defs>
- <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#10292f"/><stop offset="1" stop-color="#071417"/></linearGradient>
- <linearGradient id="card" x2="1" y2="1"><stop stop-color="#203d43"/><stop offset="1" stop-color="#13282e"/></linearGradient>
- <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#527078" opacity=".45"/></pattern>
+  <linearGradient id="base" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8fcff"/><stop offset=".48" stop-color="#d7ebfc"/><stop offset="1" stop-color="#a9cae8"/></linearGradient>
+  <radialGradient id="light" cx=".18" cy=".03" r=".9"><stop stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".94"/><stop offset=".5" stop-color="#e5f3ff" stop-opacity=".86"/><stop offset="1" stop-color="#b8d8ef" stop-opacity=".9"/></linearGradient>
+  <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#325976"/><stop offset="1" stop-color="#142c40"/></linearGradient>
+  <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#b8d9ee"/><stop offset="1" stop-color="#f4fbff"/></linearGradient>
+  <filter id="shadow" x="-30%" y="-40%" width="160%" height="190%"><feGaussianBlur stdDeviation="16"/></filter>
+  <clipPath id="clip"><rect width="1200" height="460" rx="24"/></clipPath>
 </defs>
-<rect width="1200" height="440" rx="22" fill="url(#bg)"/>
-<rect x="685" width="515" height="440" fill="url(#dots)"/>
-<circle cx="1060" cy="100" r="210" fill="none" stroke="#437a78" opacity=".3"/>
-<circle cx="1060" cy="100" r="250" fill="none" stroke="#437a78" opacity=".2"/>
-<g transform="translate(65 65)">
- <rect width="58" height="58" rx="14" fill="#0b6b68"/>
- <circle cx="19" cy="23" r="8" fill="#fff"/>
- <path d="M22 18C36 14 47 26 47 45" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>
- <text x="73" y="44" font-family="Arial, sans-serif" font-size="46" font-weight="600" letter-spacing="-2" fill="#7ad9c4">curlew</text>
-</g>
-<g font-family="Arial, sans-serif" fill="#e7f1f2" font-weight="700" letter-spacing="-2.5" font-size="52">
- <text x="65" y="204">Ask without</text><text x="65" y="265">saying a word.</text>
-</g>
-<g font-family="Arial, sans-serif" font-size="19" fill="#a3bac0">
- <text x="67" y="323">An open-source wearable AI prototype.</text>
- <text x="67" y="352">Write, review, and hear a short answer.</text>
-</g>
-<g transform="translate(692 66)">
- <rect width="444" height="126" rx="22" fill="url(#card)" stroke="#386068"/>
- <text x="25" y="34" font-family="Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="2" fill="#7ad9c4">WRITTEN QUESTION</text>
- <text x="25" y="83" font-family="Georgia, serif" font-style="italic" font-size="32" fill="#e7f1f2">Why orange moon?</text>
-</g>
-<path d="M915 201v23m-6-6 6 6 6-6" stroke="#7ad9c4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<g transform="translate(726 234)">
- <rect width="410" height="150" rx="24" fill="#02080a" stroke="#386068"/>
- <text x="25" y="34" font-family="Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="2" fill="#7ad9c4">SAMPLE REPLY</text>
- <g font-family="Arial, sans-serif" font-size="22" font-weight="600" fill="#e7f1f2">
- <text x="25" y="75">More air scatters blue light,</text><text x="25" y="105">leaving the moon orange.</text>
+<g clip-path="url(#clip)">
+ <rect width="1200" height="460" fill="url(#base)"/>
+ <rect width="1200" height="460" fill="url(#light)"/>
+ <g fill="none" stroke="#fff" opacity=".55">
+  <ellipse cx="1042" cy="68" rx="300" ry="230" transform="rotate(-24 1042 68)" stroke-width="2"/>
+  <ellipse cx="1042" cy="68" rx="345" ry="264" transform="rotate(-24 1042 68)"/>
+  <ellipse cx="1042" cy="68" rx="390" ry="298" transform="rotate(-24 1042 68)"/>
+ </g>
+ <path d="M0 408C194 352 391 443 594 401S985 324 1200 364V460H0Z" fill="#fff" opacity=".23"/>
+ <g transform="translate(64 52)">
+  <rect width="53" height="53" rx="14" fill="#176a69"/>
+  <circle cx="17" cy="20" r="7" fill="#fff"/>
+  <path d="M20 16C34 13 43 25 43 41" stroke="#fff" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+  <text x="67" y="39" font-family="Arial, sans-serif" font-size="42" font-weight="600" letter-spacing="-2.5" fill="#1b3d50">curlew</text>
+ </g>
+ <g font-family="Arial, sans-serif" font-weight="700" font-size="53" letter-spacing="-3" fill="#173548">
+  <text x="62" y="195">Ask without</text>
+  <text x="62" y="256">saying a word.</text>
+ </g>
+ <g font-family="Arial, sans-serif" font-size="20" fill="#3b5c70">
+  <text x="65" y="310">A wearable AI prototype for handwritten</text>
+  <text x="65" y="340">questions and glanceable answers.</text>
+ </g>
+ <g transform="translate(65 376)">
+  <rect width="157" height="34" rx="17" fill="#e8efce" stroke="#b5c78c"/>
+  <circle cx="18" cy="17" r="4" fill="#647b38"/>
+  <text x="30" y="22" font-family="Arial, sans-serif" font-size="13" font-weight="700" letter-spacing=".6" fill="#475c2a">OPEN SOURCE</text>
+ </g>
+ <g transform="translate(687 56) rotate(-3 220 75)">
+  <rect x="7" y="15" width="440" height="135" rx="25" fill="#477a9e" opacity=".26" filter="url(#shadow)"/>
+  <rect width="440" height="135" rx="25" fill="url(#glass)" stroke="url(#edge)" stroke-width="2"/>
+  <path d="M23 2H417" stroke="#fff" stroke-width="2" opacity=".9"/>
+  <text x="24" y="34" font-family="Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="2" fill="#466982">WRITTEN QUESTION</text>
+  <text x="24" y="87" font-family="Georgia, serif" font-style="italic" font-size="34" fill="#23485e">Why orange moon?</text>
+  <path d="M25 108Q180 115 335 107" fill="none" stroke="#78a6c8" opacity=".55" stroke-width="2"/>
+ </g>
+ <path d="M913 207v22m-6-6 6 6 6-6" stroke="#487597" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+ <g transform="translate(728 244) rotate(2 205 76)">
+  <rect x="5" y="17" width="407" height="155" rx="26" fill="#376180" opacity=".28" filter="url(#shadow)"/>
+  <rect width="407" height="155" rx="26" fill="url(#lens)" stroke="#a9cee7" stroke-width="2"/>
+  <text x="25" y="34" font-family="Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="2" fill="#b7dfef">SAMPLE REPLY</text>
+  <g font-family="Arial, sans-serif" font-size="22" font-weight="600" fill="#f3fbff">
+   <text x="25" y="75">More air scatters blue light,</text>
+   <text x="25" y="104">leaving the moon orange.</text>
+  </g>
+  <path d="M25 128h46m7 0h12m7 0h23" stroke="#9ac9dc" stroke-width="3" stroke-linecap="round" opacity=".65"/>
  </g>
 </g>
 </svg>
