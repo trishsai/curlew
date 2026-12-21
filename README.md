@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://trishsai.github.io/curlew/">Website</a> ·
+  <a href="https://curlew-gray.vercel.app/">Website</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#screenshots">Screenshots</a> ·
