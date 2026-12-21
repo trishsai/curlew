@@ -4,11 +4,12 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-0b6b68" alt="MIT License"></a>
-  <a href=".github/workflows/checks.yml"><img src="https://img.shields.io/badge/Checks-Node%2022-0b6b68" alt="Node 22 checks"></a>
+  <a href="https://github.com/trishsai/curlew/actions/workflows/checks.yml"><img src="https://github.com/trishsai/curlew/actions/workflows/checks.yml/badge.svg" alt="Checks"></a>
   <img src="https://img.shields.io/badge/Status-Prototype-d4a34c" alt="Prototype">
 </p>
 
 <p align="center">
+  <a href="https://trishsai.github.io/curlew/">Website</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#screenshots">Screenshots</a> ·
