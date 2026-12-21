@@ -1,0 +1,7 @@
+._*
+**/._*
+.env*
+.git
+app
+docs
+scripts
