@@ -1,65 +1,99 @@
-<img src="dist/assets/logo.svg" alt="Curlew" width="180">
+<p align="center">
+  <img src="docs/visuals/hero.svg" alt="Curlew — Ask without saying a word. A handwritten question becomes a short answer." width="100%">
+</p>
 
-**Ask without saying a word.** Curlew is a proposed app for Meta Ray-Ban Display and Neural Band: write a question with your fingertip, check the text, and get a short answer on the lens or through the speaker.
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-0b6b68" alt="MIT License"></a>
+  <a href=".github/workflows/checks.yml"><img src="https://img.shields.io/badge/Checks-Node%2022-0b6b68" alt="Node 22 checks"></a>
+  <img src="https://img.shields.io/badge/Status-Prototype-d4a34c" alt="Prototype">
+</p>
 
-> **Status: local prototype.** The website, research and a [simulated end-to-end app](app/README.md) are here. **Nothing has been tested on glasses**, and the AI adapters have only been tested against fake responses.
->
-> Independent project. Not affiliated with or endorsed by Meta.
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="docs/platform-plan.md">Platform plan</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a>
+</p>
 
-![A fingertip-written question beside a sample answer on a display lens](dist/assets/illustration.svg)
+## What is Curlew?
 
-[Live overview](https://trace-thought-assistant.peakedmap64.chatgpt.site) (the address keeps the project's earlier working name)
+Curlew explores a quieter way to ask AI a question. The intended experience is to write with a fingertip using Meta Neural Band, review the recognized text on Ray-Ban Display glasses, and read or hear a short answer.
 
-| Desktop | Mobile |
-| --- | --- |
-| <img src="docs/screenshots/desktop.png" alt="Desktop view of the overview page" width="600"> | <img src="docs/screenshots/mobile.png" alt="Mobile view of the overview page" width="220"> |
+The repository includes a responsive project website, a local working simulator, AI provider adapters, and research and validation plans. **Real glasses and band integration has not been tested.** The simulator works offline with a mock provider. Real provider calls require separately billed API credentials.
 
-## How it would work
+Curlew is independent and is not affiliated with Meta or Ray-Ban.
 
-1. You write printed letters with a fingertip while wearing the Neural Band.
-2. Meta's system composer turns the writing into text and you confirm it.
-3. A Curlew server sends it to an AI provider.
-4. A short answer appears on the lens, or is read aloud.
+## Quick start
 
-Steps 1 and 2 are documented by Meta. Steps 3 and 4 run locally in the simulator. Curlew cannot train on raw muscle signals: no public access to them is documented. See [capabilities](docs/capabilities.md) and [research](docs/research.md).
-
-## Run the app (simulator)
-
-Node 22+, no install. See [app/README.md](app/README.md).
+Requires Node.js 22 or newer. No package installation is needed.
 
 ```sh
-cd app && npm start   # http://127.0.0.1:8787
+git clone https://github.com/trishsai/curlew.git
+cd curlew/app
+npm start
 ```
 
-## Run the site
+Open http://127.0.0.1:8787. Select **Write a question**, review it, then **Send**. The default reply is simulated. See [app setup](app/README.md) for optional API keys, privacy settings and tests.
 
-No install and no build step. You need Python 3 (or any static server) and, for checks, Node 18+.
+To run the project website locally from the repository root:
 
 ```sh
 python3 -m http.server 8000 --directory dist
-# then open http://localhost:8000
-
-node scripts/check.mjs          # syntax, links, contrast
-node scripts/make-assets.mjs    # redraw the logo, favicon, illustration and hero lettering
 ```
 
-## Layout
+## How it works
 
-| Path | What it is |
+1. **Write** using the system handwriting composer on supported glasses.
+2. **Review** the committed text and explicitly confirm sending.
+3. **Ask** through a local server and a configured provider adapter.
+4. **Read or listen** to the short response.
+
+The simulator supplies sample text and keyboard gestures. The app can suggest corrections from opt-in local history. It cannot retrain Meta’s handwriting recognizer.
+
+## Screenshots
+
+| Local app simulator | Glasses-sized preview |
 | --- | --- |
-| `dist/` | The site, served as is (`index.html`, `styles.css`, `app.js`, `assets/`) |
-| `app/` | Local server, glasses web app, simulator, hardware probe and tests |
-| `scripts/` | Asset generator and site checks |
-| [`docs/architecture.md`](docs/architecture.md) | How the app fits together and why |
-| [`docs/capabilities.md`](docs/capabilities.md) | What is documented, tested and unknown |
-| [`docs/hardware-validation.md`](docs/hardware-validation.md) | Checklist for real glasses |
-| [`docs/research.md`](docs/research.md) | Comparable products, platform facts, name choice, architecture |
-| [`docs/brand.md`](docs/brand.md) | Logo, color, type and spacing |
+| <img src="docs/visuals/reply.png" alt="Local simulator showing a sample answer and controls"> | <img src="docs/visuals/glasses.png" alt="Simulated 600 by 600 display with a sample reply" width="300"> |
+
+<details>
+<summary>Website preview</summary>
+
+<img src="docs/visuals/website.png" alt="Curlew project website on desktop" width="900">
+
+</details>
+
+Screenshots show the local simulator and website. They were not captured on physical glasses.
+
+## Project map
+
+| Path | Purpose |
+| --- | --- |
+| [dist/](dist/) | Static project website |
+| [app/](app/README.md) | Local app, simulator, server and provider adapters |
+| [Architecture](docs/architecture.md) | Components and security boundaries |
+| [Platform plan](docs/platform-plan.md) | Glasses, phone, Mac and Windows roadmap |
+| [Capabilities](docs/capabilities.md) | Documented, tested and unknown behavior |
+| [Hardware validation](docs/hardware-validation.md) | Checklist for testing real devices |
+| [Research](docs/research.md) | Landscape and product assumptions |
+| [Brand guide](docs/brand.md) | Logo, typography and colors |
+
+## Verify
+
+```sh
+node scripts/check.mjs
+cd app
+npm test
+npm run e2e
+```
+
+The browser test requires Chrome. Set `CHROME` to its executable path if needed. Provider tests use fake responses and incur no API charges.
 
 ## Contributing
 
-The most useful help right now is testing the platform on real hardware. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Bug reports, accessibility improvements, documentation and reproducible hardware results are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before opening an issue or pull request.
 
 ## License
 
-**No license has been chosen.** Until one is added, all rights are reserved: you can read the code, but you don't have permission to reuse or redistribute it. The maintainer should pick a license before calling this open source or accepting outside code.
+[MIT](LICENSE) © 2026 Trishanth Ghattamaneni. Third-party names and trademarks belong to their respective owners.
