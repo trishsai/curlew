@@ -60,6 +60,8 @@ motionButton();
 const hero = $('top');
 const nav = document.querySelector('.nav');
 const ground = document.querySelector('.sky').appendChild(h('div', { class: 'calm' }));
+const ring = nav.querySelector('.nav-now i');
+const finish = $('finish');
 let pending = false;
 function scrolled() {
   pending = false;
@@ -70,8 +72,9 @@ function scrolled() {
     turner?.turn(motion.on ? lift : 0);
   }
   nav.classList.toggle('compact', scrollY > 260);
-  ground.style.opacity = Math.min(1, Math.max(0, (innerHeight - $('finish').getBoundingClientRect().top) / (innerHeight * 0.55))).toFixed(3);
-  nav.style.setProperty('--read', (scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)).toFixed(3));
+  ground.style.opacity = Math.min(1, Math.max(0, (innerHeight - finish.getBoundingClientRect().top) / (innerHeight * 0.55))).toFixed(3);
+  // set on the one element that draws it, so the rest of the navigation is not restyled
+  ring.style.setProperty('--read', (scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)).toFixed(3));
 }
 addEventListener('scroll', () => { if (!pending) { pending = true; requestAnimationFrame(scrolled); } }, { passive: true });
 document.addEventListener('curlew:motion', () => { delete hero.dataset.lift; scrolled(); });
@@ -252,7 +255,9 @@ function draw(data, live) {
       if (filter !== 'all') { road.set('all'); filter = 'all'; drawRoad(); }
       const details = document.getElementById(`m-${m.id}`);
       details.open = true;
-      details.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
+      // Move the page only if the row is out of sight; a needless glide reads as delay.
+      const box = details.getBoundingClientRect();
+      if (box.top < 80 || box.top > innerHeight * 0.7) details.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
       details.querySelector('summary').focus({ preventScroll: true });
     });
     return link;

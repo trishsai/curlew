@@ -114,13 +114,15 @@ h1 span { display: inline-block; animation: focus-in 760ms calc(80ms + var(--i) 
 .meter-figure strong { font-size: 2.25rem; font-weight: 640; letter-spacing: -0.04em; line-height: 1; }
 .meter-figure span { color: var(--muted); font-size: 0.8125rem; }
 .meter-track { display: flex; flex: 1; gap: 5px; min-width: 0; }
-.meter-track a { position: relative; flex: 1; height: 30px; border-radius: 9px; background: var(--surface-2); overflow: hidden; transition: scale 420ms var(--ease-bounce); }
+.meter-track a { position: relative; flex: 1; height: 30px; border-radius: 9px; background: var(--surface-2); overflow: hidden; transition: scale 180ms var(--ease-out); }
 .meter-track a i { position: absolute; inset: 0; background: var(--pearl); transform-origin: left; transform: scaleX(var(--p)); transition: transform 900ms var(--ease-out); }
 .meter-track a.done i { background: linear-gradient(110deg, #8fb0ff, #c2a4ff 50%, #ffa8cd); }
 .meter-track a:hover { scale: 1 1.25; }
+.meter-track a:active { scale: 0.94 1.1; transition-duration: 60ms; }
 .filters { margin-top: var(--s4); overflow-x: auto; padding: 2px; scrollbar-width: none; }
 .road { display: grid; gap: var(--s2); margin: var(--s3) 0 0; padding: 0; list-style: none; }
-.road > li { border-radius: var(--r-l); background: var(--surface); box-shadow: var(--shadow-1); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass); transition: translate 420ms var(--ease-bounce); }
+/* No backdrop blur on the rows: eight blurred layers over a moving sky are costly, and at this opacity it barely showed. */
+.road > li { border-radius: var(--r-l); background: color-mix(in srgb, var(--surface-solid) 82%, transparent); box-shadow: var(--shadow-1); transition: translate 140ms var(--ease-out); }
 .road > li:hover { translate: 0 -2px; }
 .road summary { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto 18px; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); border-radius: var(--r-l); cursor: pointer; list-style: none;
   background: radial-gradient(260px circle at var(--mx, 0) var(--my, 0), rgb(179 155 255 / calc(var(--sheen) * 0.22)), transparent 70%); transition: --sheen var(--d-pop) ease; }
@@ -130,9 +132,9 @@ h1 span { display: inline-block; animation: focus-in 760ms calc(80ms + var(--i) 
 .road li.done .num { background: var(--pearl); color: var(--pearl-ink); }
 .road h3 { font-size: var(--text-m); }
 .road summary p { color: var(--muted); font-size: 0.8125rem; }
-.road summary .icon { color: var(--muted); transition: rotate 420ms var(--ease-bounce); }
+.road summary .icon { color: var(--muted); transition: rotate 200ms var(--ease-out); }
 .road details[open] summary .icon { rotate: 180deg; }
-.road details::details-content { height: 0; overflow: hidden; transition: height var(--d-view) var(--ease-out), content-visibility var(--d-view) allow-discrete; }
+.road details::details-content { height: 0; overflow: hidden; transition: height 200ms var(--ease-out), content-visibility 200ms allow-discrete; }
 .road details[open]::details-content { height: auto; }
 :root { interpolate-size: allow-keywords; }
 .road ul { margin: 0; padding: 0 var(--s4) var(--s3) calc(var(--s4) + 30px + var(--s3)); list-style: none; }

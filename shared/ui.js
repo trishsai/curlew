@@ -51,9 +51,9 @@ const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function unfold(pop) {
   if (still()) return;
   pop.animate([{ clipPath: pop.style.getPropertyValue('--from') }, { clipPath: 'inset(0px 0px 0px 0px round 18px)' }],
-    { duration: 440, easing: getComputedStyle(pop).getPropertyValue('--ease-spring') || 'ease-out' });
-  [...pop.children].forEach((child, i) => child.animate([{ opacity: 0, filter: 'blur(5px)', translate: '0 -5px' }, { opacity: 1, filter: 'blur(0px)', translate: '0 0' }],
-    { duration: 260, delay: 60 + Math.min(i, 8) * 22, easing: 'ease-out', fill: 'backwards' }));
+    { duration: 260, easing: getComputedStyle(pop).getPropertyValue('--ease-spring') || 'ease-out' });
+  [...pop.children].forEach((child, i) => child.animate([{ opacity: 0, translate: '0 -5px' }, { opacity: 1, translate: '0 0' }],
+    { duration: 150, delay: 20 + Math.min(i, 8) * 9, easing: 'ease-out', fill: 'backwards' }));
 }
 
 const items = (pop) => [...pop.querySelectorAll('[role^="menuitem"]:not(:disabled), a[href], button:not(:disabled)')];

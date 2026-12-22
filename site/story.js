@@ -96,12 +96,16 @@ export function story(root, { onTurn } = {}) {
     root.classList.toggle('inside', s > OPEN * 0.75 && s < CLOSE + 0.02);
   }
 
-  function tick() {
+  let before = 0;
+  function tick(now) {
     raf = 0;
+    // A short, frame-rate independent ease: enough to hide wheel steps, too quick to trail the hand.
+    const dt = before ? Math.min(64, now - before) : 16.7;
     const gap = target - shown;
-    shown = Math.abs(gap) < 0.0006 ? target : shown + gap * 0.22;
+    shown = Math.abs(gap) < 0.001 ? target : shown + gap * (1 - Math.exp(-dt / 30));
     paint(shown);
-    if (shown !== target) raf = requestAnimationFrame(tick);
+    before = shown === target ? 0 : now;
+    if (before) raf = requestAnimationFrame(tick);
   }
   const wake = () => {
     if (!live) return;
