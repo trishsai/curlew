@@ -27,14 +27,14 @@ Meta also publishes a [Chrome simulator extension](https://wearables.developer.m
 | Topic | Status | Source |
 | --- | --- | --- |
 | OpenAI API: bearer API key; keep it out of client code | Documented | [Reference](https://developers.openai.com/api/reference/overview#authentication) |
-| "Sign in with ChatGPT" plan usage for open-source and locally hosted apps: preview, loopback OAuth, streaming required, limits apply | Documented, **not implemented** | [Overview](https://developers.openai.com/siwc/token-sharing-open-source), [limits](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations) |
+| "Sign in with ChatGPT" plan usage for open-source and locally hosted apps: preview, loopback OAuth, streaming required, limits apply | Documented, **implemented, not tried with a real account** | [Overview](https://developers.openai.com/siwc/token-sharing-open-source), [limits](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations) |
 | Same for paid or remotely hosted apps | Needs OpenAI approval | [Request](https://developers.openai.com/siwc/request-client-id) |
 | Claude API: Console API key | Documented | [Authentication](https://platform.claude.com/docs/en/manage-claude/authentication) |
 | Claude.ai login or Free/Pro/Max credentials in third-party apps | **Not permitted** | [Policy](https://code.claude.com/docs/en/legal-and-compliance) |
 
 Curlew never asks for a password and never reads another app's tokens.
 
-**Why ChatGPT sign-in isn't built yet:** it is for open-source or locally hosted apps, this project has no license yet, and the flow needs your own sign-in to test. It is the natural next provider once a license is chosen.
+**ChatGPT sign-in** runs only in the locally run app; plan credentials are never sent to a hosted server. Ollama (local models) is also supported and was tested against fake responses only.
 
 ## What has been tested
 
@@ -42,7 +42,7 @@ Curlew never asks for a password and never reads another app's tokens.
 | --- | --- | --- |
 | Session, consent, cancel, corrections, history, paging | `npm test` | |
 | Server checks, origin and path protection, timeout | `npm test` over real local HTTP | Not a security audit |
-| Claude and OpenAI adapters | Fake responses only | **No real API call was made** |
+| Claude, OpenAI, Ollama and ChatGPT adapters | Fake responses only | **No real model call was made** |
 | Simulated flow, keys, Back, layouts, glasses mode | `npm run e2e` in headless Chrome | Other browsers, screen readers, real phones |
 | Speech | Verified that `speak()` is called (stubbed) | Audio was not listened to |
 | Meta web app adapter and probe | Desktop Chrome only | **Real glasses and band** |

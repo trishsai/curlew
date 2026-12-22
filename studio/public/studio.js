@@ -135,7 +135,6 @@ addEventListener('beforeunload', (e) => { if (pending.length) e.preventDefault()
 
 // ---------- sign in ----------
 let clasp = null;
-let bunny = null;
 function showGate(message = '') {
   for (const id of ['editor', 'palette', 'confirm', 'keys']) $(id).close();
   $('boot').hidden = true;
@@ -286,7 +285,6 @@ const MENUS = {
       theme.set(dark ? 'light' : 'dark');
     }),
     menuItem(motion.paused ? 'Play background motion' : 'Pause background motion', () => { motion.paused = !motion.paused; }),
-    menuItem(bunny.enabled ? 'Turn the idle bunny off' : 'Turn the idle bunny on', () => { bunny.enabled = !bunny.enabled; }),
     menuItem('Export a backup', exportBackup),
     menuItem('Restore from a backup', () => $('import-file').click()),
     menuItem('Sign out', () => signOut(false)),
@@ -931,5 +929,5 @@ addEventListener('hashchange', () => {
 });
 
 startFx();
-bunny = startBunny();
+startBunny();
 await start();

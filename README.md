@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="https://curlew-gray.vercel.app/">Website</a> ·
+  <a href="https://curlew-ask.vercel.app/">Try the app</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#screenshots">Screenshots</a> ·
@@ -21,7 +22,7 @@
 
 Curlew explores a quieter way to ask AI a question. The intended experience is to write with a fingertip using Meta Neural Band, review the recognized text on Ray-Ban Display glasses, and read or hear a short answer.
 
-The repository includes a responsive project website, a local working simulator, AI provider adapters, and research and validation plans. **Real glasses and band integration has not been tested.** The simulator works offline with a mock provider. Real provider calls require separately billed API credentials.
+The repository holds the app (with a simulator and provider adapters), a public website, a private dashboard for the project owner, and research and validation plans. **Real glasses and band integration has not been tested.** The default reply is simulated. Real replies come from a free local model (Ollama), a ChatGPT plan (preview, not yet tested with a real account) or a billed OpenAI or Claude API key.
 
 Curlew is independent and is not affiliated with Meta or Ray-Ban.
 
@@ -88,6 +89,8 @@ Screenshots show the local simulator and website. They were not captured on phys
 | [site/](site/) | Public project website |
 | [studio/](studio/) | Private owner dashboard |
 | [shared/](shared/) | Design tokens, components and artwork used by all three |
+| [Design notes](docs/design.md) | Decisions and known limits |
+| [Deployment](docs/deployment.md) | Publishing, the owner password and rollback |
 | [app/](app/README.md) | Local app, simulator, server and provider adapters |
 | [Architecture](docs/architecture.md) | Components and security boundaries |
 | [Platform plan](docs/platform-plan.md) | Glasses, phone, Mac and Windows roadmap |
@@ -100,9 +103,9 @@ Screenshots show the local simulator and website. They were not captured on phys
 
 ```sh
 node scripts/check.mjs
-cd app
-npm test
-npm run e2e
+(cd app && npm test && npm run e2e)
+(cd studio && npm ci && npm test && npm run e2e)
+node site/test/e2e.mjs
 ```
 
 The browser test requires Chrome. Set `CHROME` to its executable path if needed. Provider tests use fake responses and incur no API charges.

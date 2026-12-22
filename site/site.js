@@ -29,9 +29,7 @@ const icon = (name) => {
 };
 
 startFx();
-const bunny = startBunny();
-$('bunny-choice').checked = bunny.enabled;
-$('bunny-choice').addEventListener('change', (e) => { bunny.enabled = e.target.checked; });
+startBunny();
 popovers(document);
 $('nav-pop').addEventListener('click', (e) => { if (e.target.closest('a')) $('nav-pop').hidePopover(); });
 for (const button of document.querySelectorAll('[data-copy]')) button.addEventListener('click', () => copy(button, button.dataset.copy));
