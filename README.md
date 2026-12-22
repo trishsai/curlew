@@ -40,7 +40,7 @@ Open http://127.0.0.1:8787. Select **Write a question**, review it, then **Send*
 To run the project website locally from the repository root:
 
 ```sh
-python3 -m http.server 8000 --directory dist
+node scripts/build.mjs site && python3 -m http.server 8000 --directory dist/site
 ```
 
 ## How it works
@@ -85,7 +85,9 @@ Screenshots show the local simulator and website. They were not captured on phys
 
 | Path | Purpose |
 | --- | --- |
-| [dist/](dist/) | Static project website |
+| [site/](site/) | Public project website |
+| [studio/](studio/) | Private owner dashboard |
+| [shared/](shared/) | Design tokens, components and artwork used by all three |
 | [app/](app/README.md) | Local app, simulator, server and provider adapters |
 | [Architecture](docs/architecture.md) | Components and security boundaries |
 | [Platform plan](docs/platform-plan.md) | Glasses, phone, Mac and Windows roadmap |

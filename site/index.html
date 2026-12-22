@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Curlew · Ask without saying a word</title>
+  <meta name="description" content="Curlew is an open-source assistant for writing a question by hand, checking it, sending it to your own AI account and reading or hearing a short answer. Built for Meta Neural Band and Ray-Ban Display; usable today on a phone or computer.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#7d8fd4">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1420">
+  <meta property="og:title" content="Curlew: ask without saying a word">
+  <meta property="og:description" content="Handwritten questions, your own AI account, short answers you can read or hear. Open source.">
+  <meta property="og:image" content="https://curlew-gray.vercel.app/shared/brand/social.png">
+  <meta name="curlew-app" content="https://curlew-ask.vercel.app">
+  <meta name="curlew-studio" content="https://curlew-studio.vercel.app">
+  <link rel="icon" href="shared/brand/favicon.svg" type="image/svg+xml">
+  <script src="shared/theme-boot.js"></script>
+  <link rel="stylesheet" href="shared/tokens.css">
+  <link rel="stylesheet" href="shared/components.css">
+  <link rel="stylesheet" href="shared/sky.css">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="story.css">
+  <link rel="preload" href="shared/sky/blue-hour.webp" as="image" media="(prefers-color-scheme: light)">
+  <link rel="preload" href="shared/sky/dusk-moon.webp" as="image" media="(prefers-color-scheme: dark)">
+  <script src="site.js" type="module"></script>
+</head>
+<body>
+  <div class="sky" aria-hidden="true"></div>
+  <a class="skip" href="#main">Skip to content</a>
+  <svg xmlns="http://www.w3.org/2000/svg" hidden>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.5 1.4-4.5-2.3-6.3-2.8M15.3 21.5v-3.7c.1-1-.3-1.8-.8-2.3 2.7-.3 5.5-1.3 5.5-6A4.7 4.7 0 0 0 18.7 6.3 4.4 4.4 0 0 0 18.6 3s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.1 0C6.7 2.7 5.7 3 5.7 3a4.4 4.4 0 0 0-.1 3.3 4.7 4.7 0 0 0-1.3 3.2c0 4.7 2.8 5.7 5.5 6-.5.5-.9 1.2-.8 2.3v3.7"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12" stroke-width="2.6"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2-4.9L5 9"/><path d="M5 4.5V9h4.5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1.2-4.4L16 4.8a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.4 18.8zM14 7l3 3"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M5 9v6h3l5 4V5L8 9zM16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></symbol>
+  </svg>
+
+  <header class="nav">
+    <nav class="nav-pill glass" aria-label="Main">
+      <a class="nav-brand" href="#top" data-af><img src="shared/brand/favicon.svg" alt="" width="26" height="26"><span>Curlew</span></a>
+      <div class="nav-fold">
+        <ul class="nav-links" data-glide>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#roadmap">Roadmap</a></li>
+          <li><a href="#hardware">Hardware</a></li>
+          <li><a href="#providers">AI providers</a></li>
+          <li><a href="#setup">Setup</a></li>
+        </ul>
+      </div>
+      <div class="nav-now" aria-hidden="true"><p><i></i><span id="nav-now">Top</span></p></div>
+      <button type="button" class="btn small icon-only ghost" id="motion" aria-pressed="false" aria-label="Pause background motion" title="Pause background motion"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg></button>
+      <a class="btn small ghost nav-gh" href="https://github.com/trishsai/curlew"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+      <a class="btn small primary" data-app href="https://curlew-ask.vercel.app">Open Curlew</a>
+      <button type="button" class="btn small icon-only ghost nav-menu" data-pop="nav-pop" aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    </nav>
+  </header>
+  <div class="pop" id="nav-pop" popover role="menu" aria-label="Sections">
+    <a class="menu-item" role="menuitem" href="#how">How it works</a>
+    <a class="menu-item" role="menuitem" href="#see">See it</a>
+    <a class="menu-item" role="menuitem" href="#roadmap">Roadmap</a>
+    <a class="menu-item" role="menuitem" href="#changelog">Changelog</a>
+    <a class="menu-item" role="menuitem" href="#hardware">Hardware</a>
+    <a class="menu-item" role="menuitem" href="#providers">AI providers</a>
+    <a class="menu-item" role="menuitem" href="#privacy">Privacy</a>
+    <a class="menu-item" role="menuitem" href="#setup">Setup</a>
+    <a class="menu-item" role="menuitem" href="#contribute">Contribute</a>
+    <a class="menu-item" role="menuitem" href="https://github.com/trishsai/curlew">GitHub</a>
+  </div>
+
+  <main id="main">
+    <section class="hero wrap" id="top" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="kicker"><span class="live-dot" aria-hidden="true"></span>Open source · in development</p>
+        <h1 id="hero-title"><span style="--i:0">Ask</span> <span style="--i:1">without</span><br><span style="--i:2">saying</span> <span style="--i:3">a</span> <span style="--i:4">word.</span></h1>
+        <p class="lede">Write a question with your finger. Check it. Send it to your own AI account and get a short answer you can read or hear.</p>
+        <div class="hero-actions">
+          <a class="btn primary large" data-app href="https://curlew-ask.vercel.app">Open Curlew<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn large" href="https://github.com/trishsai/curlew"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>View on GitHub</a>
+        </div>
+        <p class="hero-note">Works today on a phone or computer. Built for Meta Neural Band and Ray-Ban Display, <a href="#hardware">not yet tested on them</a>.</p>
+        <button type="button" class="progress-chip glass" data-pop="road-peek" data-af data-lit id="hero-progress">
+          <span class="progress-track" aria-hidden="true" id="hero-track"></span>
+          <span id="hero-progress-text">Roadmap</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button>
+        <div class="pop peek" id="road-peek" popover data-over role="dialog" aria-label="Milestones">
+          <p class="pop-title">Milestones</p>
+          <ol id="peek-list"></ol>
+          <a class="menu-item" href="#roadmap">Open the roadmap<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+      </div>
+
+      <div class="hero-stage">
+        <canvas class="clasp" id="clasp" role="img" aria-label="A rendering of a wristband clasp reflecting a blue and pink sky. Drag to turn it."></canvas>
+        <figure class="demo glass" id="demo" aria-label="How a question becomes an answer (a scripted demo)">
+          <div class="demo-head">
+            <div class="seg" role="radiogroup" aria-label="Demo step" id="demo-steps">
+              <button type="button" role="radio" data-value="0" aria-checked="true">Write</button>
+              <button type="button" role="radio" data-value="1" aria-checked="false">Check</button>
+              <button type="button" role="radio" data-value="2" aria-checked="false">Answer</button>
+              <button type="button" role="radio" data-value="3" aria-checked="false">Listen</button>
+            </div>
+            <button type="button" class="btn small icon-only ghost" id="demo-play" aria-label="Pause demo"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg></button>
+          </div>
+          <div class="demo-lens">
+            <div class="demo-step" data-step="0"><div class="ink" id="demo-ink"></div><p class="demo-hint">Writing on your leg, a table, anywhere</p></div>
+            <div class="demo-step" data-step="1" hidden><p class="demo-label">Check it before it goes</p><p class="demo-q">why orange moon?</p><div class="demo-actions"><span class="demo-btn primary">Send</span><span class="demo-btn">Rewrite</span></div></div>
+            <div class="demo-step" data-step="2" hidden><p class="demo-label">why orange moon?</p><p class="demo-a">Near the horizon its light crosses more air, which scatters the blue away and lets the warm colours through.</p></div>
+            <div class="demo-step" data-step="3" hidden><p class="demo-a small">Near the horizon its light crosses more air…</p><div class="demo-wave" aria-hidden="true" id="demo-wave"></div><p class="demo-hint">Read aloud on the glasses or headphones</p></div>
+          </div>
+          <figcaption>Scripted demo. No AI is running here.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="story" id="how" aria-labelledby="how-title">
+      <div class="story-stage">
+        <header class="story-front wrap">
+          <h2 id="how-title">Four moves, nothing spoken</h2>
+          <p>You see exactly what will be sent before anything leaves your device.</p>
+          <p class="story-hint" aria-hidden="true">Keep scrolling<svg class="icon"><use href="#i-chevron"/></svg></p>
+        </header>
+        <div class="story-lens">
+          <ol class="scenes">
+            <li class="scene">
+              <div class="scene-copy"><p class="scene-n">01</p><h3>Write</h3><p>Handwrite into a text field with the Neural Band. On a phone or computer, type.</p></div>
+              <div class="scene-art art-ink" id="story-ink"></div>
+            </li>
+            <li class="scene">
+              <div class="scene-copy"><p class="scene-n">02</p><h3>Check</h3><p>Fix a misread word before it goes. Curlew remembers the correction on your device only.</p></div>
+              <div class="scene-art art-fix" aria-hidden="true">
+                <p class="fix-q">why orange <span class="fix-word"><s>mo0n</s><b>moon</b></span>?</p>
+                <p class="fix-note"><svg class="icon"><use href="#i-check"/></svg>Remembered on this device</p>
+              </div>
+            </li>
+            <li class="scene">
+              <div class="scene-copy"><p class="scene-n">03</p><h3>Send</h3><p>Choose who answers. Paid services say so, and nothing switches to them silently.</p></div>
+              <div class="scene-art art-route" aria-hidden="true">
+                <p class="route-q">why orange moon?</p>
+                <ul><li>Simulated<small>free</small></li><li>Ollama<small>free, local</small></li><li class="chosen">Claude<small>paid</small></li><li>OpenAI<small>paid</small></li><li>ChatGPT<small>your plan</small></li></ul>
+              </div>
+            </li>
+            <li class="scene">
+              <div class="scene-copy"><p class="scene-n">04</p><h3>Read or hear</h3><p>A short answer, with replay, stop and follow-up.</p></div>
+              <div class="scene-art art-say">
+                <p id="story-answer">Near the horizon its light crosses more air, which scatters the blue away and lets the warm colours through.</p>
+                <div class="say-bars" id="story-bars" aria-hidden="true"></div>
+              </div>
+            </li>
+          </ol>
+          <div class="story-rail" data-dock role="group" aria-label="Jump to a move">
+            <button type="button" aria-current="true"><svg class="icon" aria-hidden="true"><use href="#i-pen"/></svg><span>Write</span></button>
+            <button type="button" aria-current="false"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Check</span></button>
+            <button type="button" aria-current="false"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg><span>Send</span></button>
+            <button type="button" aria-current="false"><svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg><span>Hear</span></button>
+          </div>
+        </div>
+        <svg class="story-rim" aria-hidden="true">
+          <defs><linearGradient id="rim" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#9fc0ff"/><stop offset=".35" stop-color="#b3b0ff"/><stop offset=".68" stop-color="#f29fc2"/><stop offset="1" stop-color="#a9d8ff"/></linearGradient></defs>
+          <path class="rim-glow"/><path class="rim-line"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- The four moves, joined: where the story's dock comes to rest before the app itself. -->
+    <div class="finish" id="finish">
+      <ol class="finish-line" id="finish-line" aria-label="The four moves">
+        <li style="--i:0"><button type="button" data-move="0"><span class="finish-node"><svg class="icon" aria-hidden="true"><use href="#i-pen"/></svg></span>Write</button></li>
+        <li style="--i:1"><button type="button" data-move="1"><span class="finish-node"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>Check</button></li>
+        <li style="--i:2"><button type="button" data-move="2"><span class="finish-node"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></span>Send</button></li>
+        <li style="--i:3"><button type="button" data-move="3"><span class="finish-node"><svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg></span>Hear</button></li>
+      </ol>
+      <p class="finish-note">Written, checked, sent and heard. Nothing said out loud.</p>
+      <span class="finish-stem" aria-hidden="true"></span>
+    </div>
+
+    <section class="wrap section" id="see" aria-labelledby="see-title">
+      <header class="section-head row">
+        <div>
+          <h2 id="see-title">The app, as it runs</h2>
+          <p>Screenshots of the working app in a browser.</p>
+        </div>
+        <div class="seg" role="tablist" aria-label="Screen" id="shot-tabs">
+          <button type="button" role="tab" data-value="desktop" aria-selected="true" aria-controls="shot">Computer</button>
+          <button type="button" role="tab" data-value="phone" aria-selected="false" aria-controls="shot">Phone</button>
+          <button type="button" role="tab" data-value="glasses" aria-selected="false" aria-controls="shot">Glasses view</button>
+        </div>
+      </header>
+      <figure class="shot" id="shot" role="tabpanel" data-shot="desktop">
+        <img id="shot-img" src="shots/desktop.webp" width="1280" height="800" alt="Curlew on a computer: an answer to “why orange moon?” with read-aloud controls" loading="lazy">
+        <figcaption id="shot-caption">On a computer.</figcaption>
+      </figure>
+      <p class="center"><a class="btn primary" data-app href="https://curlew-ask.vercel.app">Try it now<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </section>
+
+    <section class="wrap section" id="roadmap" aria-labelledby="roadmap-title">
+      <header class="section-head row">
+        <div>
+          <h2 id="roadmap-title">Roadmap</h2>
+          <p>Counted from the project’s task board. A milestone counts only when every task in it is done.</p>
+        </div>
+        <p class="stamp" id="roadmap-stamp"></p>
+      </header>
+      <div class="meter glass">
+        <p class="meter-figure"><strong id="meter-done">–</strong><span id="meter-total"></span></p>
+        <div class="meter-track" id="meter-track" role="progressbar" aria-label="Public milestones complete" aria-valuemin="0"></div>
+      </div>
+      <div class="filters">
+        <div class="seg" role="radiogroup" aria-label="Show" id="road-filter">
+          <button type="button" role="radio" data-value="all" aria-checked="true">All</button>
+          <button type="button" role="radio" data-value="done" aria-checked="false">Done</button>
+          <button type="button" role="radio" data-value="now" aria-checked="false">Working on</button>
+          <button type="button" role="radio" data-value="next" aria-checked="false">Upcoming</button>
+          <button type="button" role="radio" data-value="hardware" aria-checked="false">Needs glasses</button>
+        </div>
+      </div>
+      <ol class="road" id="road"></ol>
+      <noscript><p>The roadmap needs JavaScript. The <a href="https://github.com/trishsai/curlew">repository</a> has the same information.</p></noscript>
+    </section>
+
+    <section class="wrap section narrow" id="changelog" aria-labelledby="log-title">
+      <header class="section-head"><h2 id="log-title">Changelog</h2></header>
+      <ol class="log" id="log"></ol>
+    </section>
+
+    <section class="wrap section" id="hardware" aria-labelledby="hw-title">
+      <header class="section-head">
+        <h2 id="hw-title">What the glasses can do, and what is still unknown</h2>
+        <p>“Documented” means Meta says so. Curlew has not been run on real glasses yet.</p>
+      </header>
+      <div class="hw glass">
+        <table>
+          <thead><tr><th scope="col">Capability</th><th scope="col">Meta documents it</th><th scope="col">In Curlew’s simulator</th><th scope="col">On real glasses</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Handwriting into a text field</th><td><span class="tag ok">Yes</span></td><td><span class="tag ok">Simulated</span></td><td><span class="tag warn">Not tested</span></td></tr>
+            <tr><th scope="row">Arrow keys, Enter and Back</th><td><span class="tag ok">Yes</span></td><td><span class="tag ok">Simulated</span></td><td><span class="tag warn">Not tested</span></td></tr>
+            <tr><th scope="row">600 × 600 display</th><td><span class="tag ok">Yes</span></td><td><span class="tag ok">Simulated</span></td><td><span class="tag warn">Not tested</span></td></tr>
+            <tr><th scope="row">Reading answers aloud</th><td><span class="tag ok">Yes, one voice</span></td><td><span class="tag ok">Simulated</span></td><td><span class="tag warn">Not tested</span></td></tr>
+            <tr><th scope="row">Which band gesture sends which key</th><td><span class="tag">Unknown</span></td><td><span class="tag">–</span></td><td><span class="tag warn">Not tested</span></td></tr>
+            <tr><th scope="row">Open the app with a gesture</th><td><span class="tag">Unknown</span></td><td><span class="tag">–</span></td><td><span class="tag warn">Not tested</span></td></tr>
+            <tr><th scope="row">Raw muscle signals or training your handwriting</th><td><span class="tag bad">Not offered</span></td><td><span class="tag">–</span></td><td><span class="tag">–</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fine">To try it on glasses you need Ray-Ban Display software v125 or later, the Meta AI app v272 or later, a Neural Band, a verified Meta developer account and Developer Mode. <a href="https://github.com/trishsai/curlew/blob/main/docs/hardware-validation.md">Hardware checklist</a></p>
+    </section>
+
+    <section class="wrap section" id="providers" aria-labelledby="pv-title">
+      <header class="section-head row">
+        <div>
+          <h2 id="pv-title">Bring your own AI, or none</h2>
+          <p>Curlew has no account and no shared key. You pay your provider directly, or nothing.</p>
+        </div>
+      </header>
+      <div class="providers">
+        <div class="seg" role="tablist" aria-label="AI provider" id="pv-tabs">
+          <button type="button" role="tab" data-value="simulated" aria-selected="true" aria-controls="pv">Simulated</button>
+          <button type="button" role="tab" data-value="ollama" aria-selected="false" aria-controls="pv">Ollama</button>
+          <button type="button" role="tab" data-value="chatgpt" aria-selected="false" aria-controls="pv">ChatGPT</button>
+          <button type="button" role="tab" data-value="openai" aria-selected="false" aria-controls="pv">OpenAI</button>
+          <button type="button" role="tab" data-value="claude" aria-selected="false" aria-controls="pv">Claude</button>
+        </div>
+        <div class="pv glass" id="pv" role="tabpanel" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="privacy" aria-labelledby="pr-title">
+      <header class="section-head">
+        <h2 id="pr-title">Where your words and keys go</h2>
+        <p>Keys stay on a computer you control. Nothing is logged.</p>
+      </header>
+      <ol class="flow">
+        <li class="glass"><h3>Glasses or phone</h3><p>Holds no AI key. Paired with a one-time code, every request signed.</p></li>
+        <li class="glass"><h3>Your computer</h3><p>Runs Curlew. Keys come from your Keychain or environment and never reach the page.</p></li>
+        <li class="glass"><h3>The provider you chose</h3><p>Receives only the question you approved, plus up to three earlier turns in a follow-up.</p></li>
+      </ol>
+      <p class="fine">History is off the server: it lives in your browser, and you can delete it. <a href="https://github.com/trishsai/curlew/blob/main/SECURITY.md">Security notes</a></p>
+    </section>
+
+    <section class="wrap section" id="setup" aria-labelledby="setup-title">
+      <header class="section-head row">
+        <div>
+          <h2 id="setup-title">Set it up</h2>
+          <p>Node 22 or newer. No packages to install.</p>
+        </div>
+        <div class="seg" role="tablist" aria-label="Device" id="setup-tabs">
+          <button type="button" role="tab" data-value="computer" aria-selected="true" aria-controls="setup-panel">Mac or Windows</button>
+          <button type="button" role="tab" data-value="phone" aria-selected="false" aria-controls="setup-panel">Phone</button>
+          <button type="button" role="tab" data-value="glasses" aria-selected="false" aria-controls="setup-panel">Glasses</button>
+        </div>
+      </header>
+      <div class="setup glass" id="setup-panel" role="tabpanel">
+        <div data-panel="computer">
+          <ol>
+            <li>Get the code and start it. Then open <code>http://127.0.0.1:8787</code>.
+              <div class="code"><pre>git clone https://github.com/trishsai/curlew
+cd curlew/app
+npm start</pre><button type="button" class="btn small" data-copy="git clone https://github.com/trishsai/curlew&#10;cd curlew/app&#10;npm start"><span data-label>Copy</span></button></div></li>
+            <li>It answers with the simulator. Open <strong>Providers</strong> to add Ollama, ChatGPT or an API key.</li>
+          </ol>
+        </div>
+        <div data-panel="phone" hidden>
+          <ol>
+            <li>Open <a data-app href="https://curlew-ask.vercel.app">the web app</a> and add it to your home screen. The simulator works with no setup.</li>
+            <li>To use your own providers, keep Curlew running on your computer, give it an HTTPS tunnel and pair the phone from <strong>Device</strong>.</li>
+          </ol>
+        </div>
+        <div data-panel="glasses" hidden>
+          <ol>
+            <li>In the Meta AI app go to <strong>Settings › App Info</strong> and tap the version five times for Developer Mode.</li>
+            <li>Under <strong>App Settings › Apps › Web Apps</strong>, choose <strong>Connect Web App</strong> and enter your HTTPS address ending in <code>/glasses.html</code>.</li>
+            <li>Open it from the app grid, write a question and report what happens. <a href="https://github.com/trishsai/curlew/blob/main/docs/hardware-validation.md">The 12-step checklist</a> says what to record.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="contribute" aria-labelledby="co-title">
+      <div class="cta glass">
+        <div>
+          <h2 id="co-title">Have the glasses? You can unblock the next milestone.</h2>
+          <p>Run the checklist, send what broke, or fix a bug. MIT licensed.</p>
+        </div>
+        <div class="hero-actions">
+          <a class="btn primary large" href="https://github.com/trishsai/curlew/blob/main/CONTRIBUTING.md">How to contribute<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn large" href="https://github.com/trishsai/curlew/issues">Open issues</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <p><img src="shared/brand/favicon.svg" alt="" width="20" height="20"> Curlew, an independent open-source project. Not affiliated with or endorsed by Meta. The name has not been cleared as a trademark.</p>
+    <p>Sky photographs: Tim Sullivan and JJ Skys the Limit, CC0, via StockSnap. <a href="https://github.com/trishsai/curlew">Source</a></p>
+    <label class="switch bunny-choice"><input type="checkbox" role="switch" id="bunny-choice">Let a bunny peek when the pointer rests</label>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "name": "Curlew",
+  "appearance": {
+    "icon": { "src": "/icons/glasses.svg" },
+    "theme_color": "#d3ccff"
+  }
+}

@@ -1,0 +1,123 @@
+/* The four moves. Two presentations of the same list:
+   plain cards (no script, reduced motion, short screens), and, with .live, the liquid story. */
+.story { position: relative; }
+.story-rim, .story-rail, .story-hint { display: none; }
+.story-front { padding-top: var(--s7); }
+.story-front h2 { font-size: var(--text-2xl); letter-spacing: -0.028em; }
+.story-front p { margin-top: var(--s2); color: var(--muted); }
+.scenes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); width: min(1120px, 100% - 40px); margin: var(--s5) auto 0; padding: 0; list-style: none; }
+.scene { display: flex; flex-direction: column; justify-content: space-between; gap: var(--s5); padding: var(--s5); border-radius: 26px; background: linear-gradient(155deg, #111a40, #222c66 62%, #5a3d72); color: var(--lens-ink); box-shadow: var(--shadow-1); --t: 1; }
+.scene-n { color: var(--glow); font: 600 var(--text-xs) var(--font-mono); letter-spacing: 0.08em; }
+.scene h3 { margin-top: var(--s2); font-size: var(--text-2xl); letter-spacing: -0.028em; }
+.scene-copy p:last-child { margin-top: var(--s2); max-width: 38ch; color: var(--lens-muted); }
+.scene-art { min-width: 0; }
+
+/* 01 writing: every stroke is drawn by the scroll position */
+.art-ink svg { display: block; width: 100%; max-height: 190px; }
+.art-ink path { fill: none; stroke: #ffd9e6; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: clamp(0, calc(1 - (var(--t) * var(--n, 1) * 1.06 - var(--i))), 1); }
+
+/* 02 correcting: the misread word is struck and replaced */
+.art-fix { display: grid; justify-items: center; gap: var(--s4); padding: var(--s5) var(--s3); border-radius: var(--r-xl); background: rgb(255 255 255 / 0.07); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1); }
+.fix-q { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+.fix-word { display: inline-grid; justify-items: center; }
+.fix-word > * { grid-area: 1 / 1; }
+.fix-word s { color: #ffb1c4; opacity: clamp(0, calc((0.54 - var(--t)) * 9), 1); translate: 0 calc(clamp(0, calc((var(--t) - 0.45) * 5), 1) * -0.9em); text-decoration-thickness: 2px; text-decoration-color: rgb(255 177 196 / clamp(0, calc((var(--t) - 0.25) * 6), 1)); }
+.fix-word b { font-weight: 600; background: var(--pearl); -webkit-background-clip: text; background-clip: text; color: transparent; opacity: clamp(0, calc((var(--t) - 0.52) * 7), 1); translate: 0 calc((1 - clamp(0, calc((var(--t) - 0.5) * 4), 1)) * 0.6em); }
+.fix-note { display: flex; align-items: center; gap: var(--s2); color: var(--lens-muted); font-size: var(--text-s); opacity: clamp(0, calc((var(--t) - 0.72) * 6), 1); translate: 0 calc((1 - clamp(0, calc((var(--t) - 0.72) * 4), 1)) * 10px); }
+
+/* 03 routing: the question drops into the provider you picked */
+.art-route { display: grid; justify-items: center; gap: var(--s6); }
+.route-q { padding: 9px 18px; border-radius: var(--r-round); background: var(--pearl); color: var(--pearl-ink); font-weight: 600; box-shadow: 0 10px 30px -10px rgb(190 160 255 / 0.8); translate: 0 calc(clamp(0, calc((var(--t) - 0.3) * 2), 1) * 46px); scale: calc(1 - clamp(0, calc((var(--t) - 0.55) * 3), 1) * 0.3); opacity: calc(1 - clamp(0, calc((var(--t) - 0.72) * 7), 1)); }
+.art-route ul { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
+.art-route li { display: grid; justify-items: center; min-width: 84px; padding: 8px 12px; border-radius: var(--r-l); background: rgb(255 255 255 / 0.08); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); font-size: 0.8125rem; font-weight: 600; }
+.art-route small { color: var(--lens-muted); font-size: var(--text-xs); font-weight: 500; }
+.art-route li.chosen { scale: calc(1 + clamp(0, calc((var(--t) - 0.62) * 4), 1) * 0.14); box-shadow: inset 0 0 0 1px rgb(255 169 206 / calc(0.12 + clamp(0, calc((var(--t) - 0.62) * 4), 1))), 0 0 34px -4px rgb(255 140 200 / clamp(0, calc((var(--t) - 0.62) * 3), 0.85)); }
+
+/* 04 listening: words light as they would be spoken */
+.art-say p { font-size: 1.25rem; font-weight: 560; line-height: 1.45; letter-spacing: -0.012em; }
+.art-say span { opacity: clamp(0.28, calc((var(--t) * 1.15 - var(--at)) * 12), 1); }
+.say-bars { display: flex; align-items: center; gap: 3px; height: 58px; margin-top: var(--s4); }
+.say-bars i { flex: 1; height: 100%; border-radius: 3px; background: linear-gradient(var(--sky-blue), var(--pink)); scale: 1 calc(0.08 + var(--h) * clamp(0, calc((var(--t) * 1.15 - var(--at)) * 6), 1) * 0.92); }
+
+/* ---------- the liquid version ---------- */
+.story.live { height: 560vh; height: 560lvh; margin-top: var(--s5); }
+.live .story-stage { position: sticky; top: 0; z-index: 1; height: 100vh; height: 100dvh; overflow: hidden; pointer-events: none; }
+.live .story-front { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; padding: 0; text-align: center; }
+.live .story-front h2 { font-size: var(--text-display); line-height: 1.04; letter-spacing: -0.04em; max-width: 14ch; }
+.live .story-front p { max-width: 40ch; }
+.live .story-hint { display: grid; justify-items: center; gap: 2px; margin-top: var(--s6); font-size: var(--text-s); font-weight: 600; }
+.story-hint .icon { animation: nudge 1.8s ease-in-out infinite; }
+@keyframes nudge { 50% { translate: 0 5px; } }
+.live .story-lens { position: absolute; inset: 0; clip-path: inset(50%); pointer-events: auto; color: var(--lens-ink);
+  background:
+    radial-gradient(70vmax 50vmax at calc(78% - var(--all, 0) * 56%) calc(8% + var(--all, 0) * 16%), rgb(120 140 255 / 0.34), transparent 70%),
+    radial-gradient(70vmax 46vmax at calc(10% + var(--all, 0) * 74%) 108%, rgb(255 143 190 / 0.34), transparent 70%),
+    linear-gradient(170deg, #090f2a 6%, #152050 52%, #30295e 100%); }
+.live .story-lens::after { content: ""; position: absolute; inset: 0; background: url(shared/sky/grain.svg); opacity: 0.5; mix-blend-mode: soft-light; pointer-events: none; }
+.live .scenes { position: absolute; inset: 0; display: block; width: auto; margin: 0; }
+.live .scene { position: absolute; top: 50%; left: 50%; display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: center; gap: var(--s7); width: min(960px, 100% - 40px); padding: 0; background: none; box-shadow: none; opacity: 0; --t: 0; --shift: 1;
+  translate: -50% calc(-50% + var(--shift) * 54px); filter: blur(calc(max(var(--shift), calc(var(--shift) * -1)) * 10px)); }
+.live .scene h3 { font-size: var(--text-display); letter-spacing: -0.04em; line-height: 1.05; }
+.live .art-ink svg { max-height: 260px; }
+.live .fix-q { font-size: 2rem; }
+.live .art-say p { font-size: 1.5rem; }
+.live .story-rail { position: absolute; bottom: max(22px, env(safe-area-inset-bottom)); left: 50%; z-index: 1; display: flex; align-items: flex-end; gap: 10px; padding: 6px; translate: -50% 0; border-radius: var(--r-round); background: rgb(255 255 255 / 0.09); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 14px 34px -16px #000; backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass); }
+.story-rail button { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; height: 40px; padding: 0 12px; border: 0; border-radius: var(--r-round); background: transparent; color: var(--lens-muted); font-size: var(--text-s); font-weight: 600; }
+.story-rail button:hover { color: var(--lens-ink); background: rgb(255 255 255 / 0.1); }
+.story-rail button:focus-visible { outline-color: #bcd4ff; }
+.story-rail button[aria-current="true"] { background: var(--pearl); color: var(--pearl-ink); }
+.live .story-rim { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; fill: none; stroke: url(#rim); }
+.rim-glow { stroke-width: 14; opacity: 0.34; }
+.rim-line { stroke-width: 1.6; }
+
+/* ---------- the finish ---------- */
+/* One line through the four moves, ice to rose, then a stem down into the app. In the liquid version
+   it waits under the pool and is uncovered as the pool drains, so there is never an empty screen. */
+.finish { display: grid; justify-items: center; gap: var(--s3); width: min(520px, 100% - 28px); margin: var(--s6) auto 0; }
+.story.live + .finish { margin-top: -88vh; margin-top: -88lvh; padding-top: var(--s6); }
+.finish-line { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; margin: 0; padding: 0; list-style: none; opacity: var(--arrive, 1); }
+.finish-line::before { content: ""; position: absolute; top: 21px; left: 12.5%; right: 12.5%; height: 2px; border-radius: 1px; background: linear-gradient(90deg, var(--sky-blue), var(--violet) 50%, var(--pink)); transform-origin: left; scale: var(--draw, 1) 1; }
+.finish-line li { --on: clamp(0, calc(var(--draw, 1) * 3.6 - var(--i) + 0.6), 1); }
+.finish-line li:nth-child(1) { --tint: #cde5ff; }
+.finish-line li:nth-child(2) { --tint: #d9ddfd; }
+.finish-line li:nth-child(3) { --tint: #e9daf7; }
+.finish-line li:nth-child(4) { --tint: #f8d5e5; }
+.finish button { display: grid; justify-items: center; gap: 6px; width: 100%; min-height: var(--control); padding: 0; border: 0; border-radius: var(--r-m); background: none; color: var(--ink); font-size: var(--text-s); font-weight: 650; }
+.finish-node { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: color-mix(in srgb, var(--tint) calc(var(--on) * 100%), var(--surface-solid)); color: color-mix(in srgb, var(--pearl-ink) calc(var(--on) * 100%), var(--accent)); box-shadow: 0 0 0 1px var(--line), 0 10px 22px -14px rgb(30 60 150 / 0.7); transition: translate 420ms var(--ease-bounce), box-shadow var(--d-hover) ease; }
+.finish button:hover .finish-node { translate: 0 -3px; box-shadow: 0 0 0 1px var(--line-strong), 0 14px 24px -14px rgb(30 60 150 / 0.8); }
+.finish-note { font-weight: 560; text-align: center; text-wrap: balance; opacity: var(--arrive, 1); }
+.finish-stem { width: 2px; height: 40px; border-radius: 1px; background: linear-gradient(var(--pink), var(--violet) 60%, transparent); transform-origin: top; scale: 1 var(--stem, 1); }
+/* what follows is the end of the same column */
+.finish + #see { padding-top: var(--s4); }
+.finish + #see .section-head.row { flex-direction: column; align-items: center; margin-bottom: var(--s4); text-align: center; }
+
+/* ---------- between the hero and the story ---------- */
+/* The cloud and its mark are weather, not a curtain: they sit between the sky and the interface. */
+.cloudbreak { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; visibility: hidden; }
+.cloudbreak.on { visibility: visible; }
+.cloud-mark { position: fixed; left: 50%; top: 50%; z-index: -1; width: clamp(96px, 13vw, 150px); translate: -50% calc(-50% + var(--rise, 0px)); overflow: visible; pointer-events: none; visibility: hidden; color: light-dark(#5a55b8, #f1e9ff); fill: currentColor; filter: drop-shadow(0 8px 22px light-dark(rgb(90 80 180 / 0.3), rgb(255 160 210 / 0.45))); }
+.cloud-mark .bill { fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: var(--write, 1); }
+.cloud-mark .ripple { fill: none; stroke: currentColor; stroke-width: 1.2; opacity: calc(1 - var(--write, 1) * 4); }
+.flyer { position: fixed; top: 0; left: 0; z-index: 32; display: flex; align-items: stretch; justify-content: space-between; gap: 4px; padding: 4px; border-radius: var(--r-round); pointer-events: none; visibility: hidden; isolation: isolate; --k: 0;
+  color: color-mix(in srgb, var(--muted), #c2ccf0 calc(var(--k) * 100%)); font-size: var(--text-s); font-weight: 600; }
+.flyer.on { visibility: visible; }
+.flyer::before, .flyer::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; }
+.flyer::before { background: var(--surface-solid); box-shadow: var(--shadow-pop); opacity: calc(1 - var(--k)); }
+.flyer::after { background: #222a58; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 14px 34px -16px #000; opacity: var(--k); }
+.flyer > span { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; border-radius: var(--r-round); white-space: nowrap; }
+.flyer > span.on { background: var(--pearl); color: var(--pearl-ink); }
+.flyer svg { width: calc(var(--k) * 1.1em); opacity: var(--k); }
+.flyer b { overflow: hidden; font-weight: inherit; }
+.story.landing .story-rail { opacity: 0; }
+
+@media (max-width: 760px) {
+  .scenes { grid-template-columns: minmax(0, 1fr); width: calc(100% - 28px); }
+  .live .scenes { width: auto; }
+  .live .scene { grid-template-columns: minmax(0, 1fr); gap: var(--s6); width: calc(100% - 40px); }
+  .live .fix-q { font-size: 1.5rem; }
+  .live .art-say p { font-size: 1.1875rem; }
+  .art-route li { min-width: 72px; }
+  .flyer > span:not(.on) b { max-width: calc((1 - var(--k)) * 9ch); opacity: calc(1 - var(--k)); }
+  .story-rail button { padding: 0 10px; }
+  .story-rail button:not([aria-current="true"]) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}

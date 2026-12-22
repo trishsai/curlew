@@ -4,6 +4,8 @@ import { test } from 'node:test';
 import { getKey } from '../src/credentials.mjs';
 import { anthropic } from '../src/providers/anthropic.mjs';
 import { openai } from '../src/providers/openai.mjs';
+import { toMessages } from '../public/core/limits.js';
+import { chat, listModels } from '../public/providers/ollama.js';
 
 function fake(payload, status = 200) {
   const calls = [];
@@ -58,4 +60,29 @@ test('keys come from the environment; Keychain can be turned off', async () => {
   assert.equal(await getKey('openai', { OPENAI_API_KEY: 'from-env' }), 'from-env');
   assert.equal(await getKey('openai', { CURLEW_NO_KEYCHAIN: '1' }), null);
   assert.equal(await getKey('unknown', {}), null);
+});
+
+test('Ollama: not running is reported, and cloud models are never used', async () => {
+  await assert.rejects(listModels({ fetchImpl: async () => { throw new TypeError('refused'); } }), { code: 'ollama_down' });
+  const calls = [];
+  const fetchImpl = async (url, init = {}) => {
+    calls.push({ url, body: init.body && JSON.parse(init.body) });
+    if (url.endsWith('/api/tags')) return new Response(JSON.stringify({ models: [{ name: 'big:cloud' }, { name: 'remote', remote_host: 'https://ollama.com' }, { name: 'gemma4:e2b' }] }));
+    if (calls.at(-1).body.think === false) return new Response('{}', { status: 400 });
+    return new Response(JSON.stringify({ message: { content: ' Local answer. ' } }));
+  };
+  assert.deepEqual(await listModels({ fetchImpl }), ['gemma4:e2b']);
+  const result = await chat({ text: 'q', fetchImpl });
+  assert.deepEqual(result, { answer: 'Local answer.', model: 'gemma4:e2b', truncated: false });
+  await assert.rejects(chat({ text: 'q', model: 'big:cloud', fetchImpl }), { code: 'no_model' });
+});
+
+test('follow-up context goes to the provider as alternating turns, capped', async () => {
+  const { calls, fetchImpl } = fake({ status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: 'ok' }] }] });
+  const history = toMessages(Array.from({ length: 5 }, (_, i) => ({ q: `q${i}`, a: 'x'.repeat(5000) })));
+  await openai.ask({ text: 'next', history, key: 'k', model: 'gpt-6-luna', fetchImpl });
+  assert.equal(calls[0].body.input.length, 7);
+  assert.equal(calls[0].body.input[0].content, 'q2');
+  assert.equal(calls[0].body.input[1].content.length, 1200);
+  assert.equal(calls[0].body.input.at(-1).content, 'next');
 });

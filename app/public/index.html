@@ -2,106 +2,206 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Curlew simulator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Ask · Curlew</title>
+  <meta name="description" content="Write a question, check it, send it to your own AI account, and read or hear a short answer.">
+  <meta name="mrbd-web-app-capable" content="yes">
   <meta name="color-scheme" content="light dark">
-  <link rel="icon" href="/site/assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/site/styles.css">
-  <link rel="stylesheet" href="/app.css">
-  <script src="/app.js" type="module"></script>
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#7d8fd4">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1420">
+  <link rel="icon" href="shared/brand/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <script src="shared/theme-boot.js"></script>
+  <script src="boot.js"></script>
+  <link rel="stylesheet" href="shared/tokens.css">
+  <link rel="stylesheet" href="shared/components.css">
+  <link rel="stylesheet" href="shared/sky.css">
+  <link rel="stylesheet" href="app.css">
+  <script src="app.js" type="module"></script>
 </head>
 <body>
-  <header class="wrap top desk">
-    <img src="/site/assets/logo.svg" alt="Curlew" width="125" height="34">
-    <p class="badge">Simulator. No glasses or band connected.</p>
-  </header>
-  <main class="wrap bench">
-    <h1 class="sr">Curlew simulator</h1>
+  <div class="sky soft" aria-hidden="true"></div>
+  <a class="skip" href="#content">Skip to content</a>
+  <svg xmlns="http://www.w3.org/2000/svg" hidden>
+    <symbol id="i-ask" viewBox="0 0 24 24"><path d="M4 17c3-1 3-9 6-9s2 8 5 8 2-6 5-7"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9"/><path d="M4.5 4.5V9H9M12 8v4.5l3 2"/></symbol>
+    <symbol id="i-providers" viewBox="0 0 24 24"><path d="M9 3v4M15 3v4M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/></symbol>
+    <symbol id="i-device" viewBox="0 0 24 24"><path d="M3 11.5 5 6h2.5M21 11.5 19 6h-2.5M3 12h7v2.5a3.5 3.5 0 0 1-7 0zM14 12h7v2.5a3.5 3.5 0 0 1-7 0zM10 13c1.2-1 2.8-1 4 0"/></symbol>
+    <symbol id="i-privacy" viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.5 3 7.8 7 9.5 4-1.7 7-5 7-9.5V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-diagnostics" viewBox="0 0 24 24"><path d="M3 12h4l2.5-7 5 14 2.5-7h4"/></symbol>
+    <symbol id="i-simulator" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 15h8M8 11h5"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path stroke-width="3.2" d="M5 12h.01M12 12h.01M19 12h.01"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2-4.9L5 9"/><path d="M5 4.5V9h4.5"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8M17 14v5H5V7h5"/></symbol>
+  </svg>
 
-    <section class="stage" aria-label="Glasses display">
-      <div class="lens-app">
-        <div data-screen="idle">
-          <p class="dim">Ask a question</p>
-          <label class="sr" for="composer">Your question</label>
-          <textarea id="composer" rows="3" maxlength="500" data-focus placeholder="Write here"></textarea>
-          <div class="row"><button type="button" id="review-btn" class="key primary">Review</button></div>
-        </div>
-        <div data-screen="review" hidden>
-          <p class="dim">Check before sending</p>
-          <label class="sr" for="draft">Question to send</label>
-          <textarea id="draft" rows="3" maxlength="500"></textarea>
-          <p class="hint" id="changes" hidden><span></span> <button type="button" class="inline" id="keep">Keep original</button></p>
-          <p class="hint" id="destination"></p>
-          <div class="row">
-            <button type="button" class="key primary" id="send" data-focus>Send</button>
-            <button type="button" class="key" data-discard>Discard</button>
-          </div>
-        </div>
-        <div data-screen="sending" hidden>
-          <p class="dim echo"></p>
-          <p class="big">Asking…</p>
-          <div class="row"><button type="button" class="key" id="cancel" data-focus>Cancel</button></div>
-        </div>
-        <div data-screen="reply" hidden>
-          <p class="dim echo"></p>
-          <p class="big" id="answer"></p>
-          <p class="hint" id="meta"></p>
-          <div class="row">
-            <button type="button" class="key" id="more" data-focus>More</button>
-            <button type="button" class="key" id="speak">Read aloud</button>
-            <button type="button" class="key" data-discard>New</button>
-          </div>
-        </div>
-        <div data-screen="error" hidden>
-          <p class="dim echo"></p>
-          <p class="big" id="problem"></p>
-          <div class="row">
-            <button type="button" class="key primary" id="retry" data-focus>Back to question</button>
-            <button type="button" class="key" data-discard>Discard</button>
-          </div>
-        </div>
-      </div>
-      <p class="sr" id="announce" role="status"></p>
-    </section>
-
-    <aside class="panel desk">
-      <section id="controls" aria-labelledby="sim-h">
-        <h2 id="sim-h">Simulated input</h2>
-        <p>Stands in for handwriting. These fill the question as if the composer had committed it.</p>
-        <div class="row">
-          <button type="button" class="btn small" data-sample="0">Write a question</button>
-          <button type="button" class="btn small" data-sample="1">Write it with a mistake</button>
-          <button type="button" class="btn small" data-sample="2">Write another</button>
-        </div>
-        <p>Band keys that Meta documents, plus system Back.</p>
-        <div class="row">
-          <button type="button" class="btn small" data-key="ArrowLeft">Left</button>
-          <button type="button" class="btn small" data-key="ArrowUp">Up</button>
-          <button type="button" class="btn small" data-key="ArrowDown">Down</button>
-          <button type="button" class="btn small" data-key="ArrowRight">Right</button>
-          <button type="button" class="btn small" data-key="Enter">Select</button>
-          <button type="button" class="btn small" data-back>Back</button>
-        </div>
-      </section>
-
-      <section aria-labelledby="ai-h">
-        <h2 id="ai-h">Who answers</h2>
-        <label for="provider">Provider</label>
-        <select id="provider"><option value="mock">Simulated reply (offline, no AI)</option></select>
-        <p id="provider-note"></p>
-      </section>
-
-      <section aria-labelledby="privacy-h">
-        <h2 id="privacy-h">Privacy</h2>
-        <label class="check"><input type="checkbox" id="opt-history"> Save history in this browser</label>
-        <label class="check"><input type="checkbox" id="opt-learning"> Remember my corrections</label>
-        <p>Both are off until you turn them on. Only the question you confirm is sent to the provider.</p>
-        <ul id="history" class="list" aria-label="Saved history"></ul>
-        <ul id="rules" class="list" aria-label="Saved corrections"></ul>
-        <button type="button" class="btn small" id="erase">Erase all saved data</button>
-        <p id="erased" role="status"></p>
-      </section>
+  <div class="shell">
+    <aside class="rail glass">
+      <a class="brand" href="#/ask"><img src="shared/brand/favicon.svg" alt="" width="32" height="32"><span>Curlew</span></a>
+      <nav aria-label="App" data-glide>
+        <a href="#/ask" data-route="ask"><svg class="icon" aria-hidden="true"><use href="#i-ask"/></svg>Ask</a>
+        <a href="#/history" data-route="history"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>History</a>
+        <a href="#/providers" data-route="providers"><svg class="icon" aria-hidden="true"><use href="#i-providers"/></svg>Providers</a>
+        <a href="#/device" data-route="device"><svg class="icon" aria-hidden="true"><use href="#i-device"/></svg>Device</a>
+        <a href="#/privacy" data-route="privacy"><svg class="icon" aria-hidden="true"><use href="#i-privacy"/></svg>Privacy</a>
+        <span class="rail-rule" aria-hidden="true"></span>
+        <a href="#/simulator" data-route="simulator"><svg class="icon" aria-hidden="true"><use href="#i-simulator"/></svg>Simulator</a>
+        <a href="#/diagnostics" data-route="diagnostics"><svg class="icon" aria-hidden="true"><use href="#i-diagnostics"/></svg>Diagnostics</a>
+      </nav>
+      <a class="rail-link" data-site href="https://curlew-gray.vercel.app/">About Curlew<svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
     </aside>
-  </main>
+
+    <div class="main">
+      <header class="topbar">
+        <a class="brand compact" href="#/ask" aria-label="Curlew, ask a question"><img src="shared/brand/favicon.svg" alt="" width="28" height="28"></a>
+        <h1 id="title" tabindex="-1">Ask</h1>
+        <div class="chips">
+          <button type="button" class="btn small chip" data-pop="provider-pop" id="provider-chip">
+            <span class="dot" aria-hidden="true"></span><span class="sr">Who answers: </span><span id="provider-name">Simulated</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button type="button" class="btn small chip" data-pop="device-pop" id="device-chip">
+            <svg class="icon" aria-hidden="true"><use href="#i-device"/></svg><span class="chip-label" id="device-name">This device</span>
+          </button>
+          <button type="button" class="btn small icon-only ghost" data-pop="theme-pop" aria-label="Theme"><svg class="icon" aria-hidden="true"><use href="#i-theme"/></svg></button>
+        </div>
+      </header>
+
+      <main id="content" tabindex="-1">
+        <section class="view ask" data-view="ask">
+          <div data-state="idle">
+            <div class="context" id="context" hidden>
+              <p><span class="context-label">Following up on</span> <span id="context-text"></span></p>
+              <button type="button" class="btn small ghost" id="drop-context">Start fresh</button>
+            </div>
+            <form id="compose" novalidate>
+              <label class="prompt" for="composer" id="prompt">What do you want to ask?</label>
+              <div class="paper">
+                <textarea id="composer" rows="3" maxlength="500" placeholder="Write or type your question" enterkeyhint="done"></textarea>
+                <div class="paper-bar">
+                  <span class="count" id="count" aria-live="polite"></span>
+                  <button type="submit" class="btn primary" id="review-btn" disabled>Review</button>
+                </div>
+              </div>
+            </form>
+            <p class="hint">Enter reviews it. Nothing is sent until you confirm.</p>
+            <div class="samples" role="group" aria-label="Example questions">
+              <button type="button" class="sample" data-sample="why orange moon?">why orange moon?</button>
+              <button type="button" class="sample" data-sample="why orangr moon?">why orangr moon?</button>
+              <button type="button" class="sample" data-sample="what is a curlew?">what is a curlew?</button>
+            </div>
+          </div>
+
+          <div data-state="review" hidden>
+            <h2 class="prompt">Check it before it goes</h2>
+            <div class="paper">
+              <label class="sr" for="draft">Question to send</label>
+              <textarea id="draft" rows="3" maxlength="500"></textarea>
+              <p class="suggest" id="changes" hidden><span id="changes-text"></span> <button type="button" class="btn small ghost" id="keep">Keep what I wrote</button></p>
+            </div>
+            <p class="destination" id="destination"></p>
+            <div class="actions">
+              <button type="button" class="btn primary large" id="send">Send</button>
+              <button type="button" class="btn ghost" data-discard>Discard</button>
+            </div>
+          </div>
+
+          <div data-state="sending" hidden>
+            <div class="lens">
+              <span class="pool" aria-hidden="true"></span>
+              <p class="echo"></p>
+              <svg class="bird loading waiting" viewBox="8 10 54 46" width="92" height="78" aria-hidden="true"><ellipse class="ripple" cx="52" cy="51" rx="8" ry="3"/><circle class="head" cx="21" cy="25" r="9"/><path class="bill" pathLength="1" d="M24 20C40 16 52 28 52 50"/></svg>
+              <p class="lens-status" id="waiting">Asking</p>
+            </div>
+            <div class="actions"><button type="button" class="btn large" id="cancel">Cancel</button></div>
+          </div>
+
+          <div data-state="reply" hidden>
+            <article class="lens" aria-labelledby="reply-q">
+              <span class="pool" aria-hidden="true"></span>
+              <h2 class="echo" id="reply-q"></h2>
+              <p class="answer" id="answer" tabindex="-1"></p>
+              <p class="lens-meta" id="meta"></p>
+              <div class="player" id="player">
+                <button type="button" class="play" id="speak" aria-label="Read aloud"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></button>
+                <span class="wave" aria-hidden="true"></span>
+                <span class="player-label" id="player-label">Read aloud</span>
+              </div>
+            </article>
+            <div class="actions">
+              <button type="button" class="btn primary" id="follow">Follow up</button>
+              <button type="button" class="btn" id="copy"><span data-label>Copy</span></button>
+              <button type="button" class="btn ghost" data-discard>New question</button>
+            </div>
+            <p class="hint">Plays on this device. For headphones, choose them as your sound output.</p>
+          </div>
+
+          <div data-state="error" hidden>
+            <div class="problem" role="group" aria-labelledby="problem">
+              <svg class="bird lost" viewBox="8 10 54 46" width="64" height="54" aria-hidden="true"><circle class="head" cx="21" cy="25" r="9"/><path class="bill" pathLength="1" d="M24 20C40 16 52 28 52 50"/></svg>
+              <p class="echo"></p>
+              <h2 id="problem"></h2>
+              <p class="hint">Nothing else was sent. Your question is kept.</p>
+            </div>
+            <div class="actions">
+              <button type="button" class="btn primary" id="retry">Retry</button>
+              <button type="button" class="btn" id="revise">Edit question</button>
+              <a class="btn" href="#/providers" id="fix">Provider settings</a>
+              <button type="button" class="btn ghost" data-discard>Discard</button>
+            </div>
+          </div>
+          <p class="sr" id="announce" role="status"></p>
+        </section>
+
+        <section class="view" data-view="history" hidden></section>
+        <section class="view" data-view="providers" hidden></section>
+        <section class="view" data-view="device" hidden></section>
+        <section class="view" data-view="privacy" hidden></section>
+        <section class="view wide" data-view="simulator" hidden></section>
+        <section class="view" data-view="diagnostics" hidden></section>
+      </main>
+    </div>
+
+    <nav class="tabbar glass" aria-label="App" data-glide>
+      <a href="#/ask" data-route="ask"><svg class="icon" aria-hidden="true"><use href="#i-ask"/></svg>Ask</a>
+      <a href="#/history" data-route="history"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>History</a>
+      <a href="#/providers" data-route="providers"><svg class="icon" aria-hidden="true"><use href="#i-providers"/></svg>Providers</a>
+      <button type="button" id="more-btn" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg>More</button>
+    </nav>
+  </div>
+
+  <div class="pop" id="provider-pop" popover role="menu" aria-label="Who answers"></div>
+  <div class="pop" id="device-pop" popover aria-label="Device status"></div>
+  <div class="pop" id="theme-pop" popover role="menu" aria-label="Theme">
+    <button type="button" class="menu-item" role="menuitemradio" data-theme-value="system" aria-checked="false">System<svg class="icon tick" aria-hidden="true"><use href="#i-check"/></svg></button>
+    <button type="button" class="menu-item" role="menuitemradio" data-theme-value="light" aria-checked="false">Light<svg class="icon tick" aria-hidden="true"><use href="#i-check"/></svg></button>
+    <button type="button" class="menu-item" role="menuitemradio" data-theme-value="dark" aria-checked="false">Dark<svg class="icon tick" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </div>
+
+  <dialog class="sheet" id="more-sheet" aria-label="More">
+    <div class="sheet-body">
+      <span class="grab" aria-hidden="true"></span>
+      <a class="menu-item" href="#/device" data-route="device"><svg class="icon" aria-hidden="true"><use href="#i-device"/></svg>Device</a>
+      <a class="menu-item" href="#/privacy" data-route="privacy"><svg class="icon" aria-hidden="true"><use href="#i-privacy"/></svg>Privacy</a>
+      <a class="menu-item" href="#/simulator" data-route="simulator"><svg class="icon" aria-hidden="true"><use href="#i-simulator"/></svg>Simulator</a>
+      <a class="menu-item" href="#/diagnostics" data-route="diagnostics"><svg class="icon" aria-hidden="true"><use href="#i-diagnostics"/></svg>Diagnostics</a>
+      <a class="menu-item" data-site href="https://curlew-gray.vercel.app/"><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg>About Curlew</a>
+      <button type="button" class="btn large" data-close>Close</button>
+    </div>
+  </dialog>
+
+  <dialog class="dialog" id="erase-dialog" aria-labelledby="erase-title">
+    <h2 id="erase-title">Erase everything saved here?</h2>
+    <p>History, corrections, settings and this device’s pairing are removed from this browser. It can’t be undone.</p>
+    <form method="dialog" class="actions end">
+      <button class="btn" value="cancel" autofocus>Keep it</button>
+      <button class="btn danger" value="erase">Erase everything</button>
+    </form>
+  </dialog>
 </body>
 </html>

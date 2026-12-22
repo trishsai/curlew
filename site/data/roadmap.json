@@ -1,0 +1,287 @@
+{
+ "updatedAt": "2026-12-22T00:00:00.000Z",
+ "progress": {
+  "completed": 1,
+  "total": 7
+ },
+ "milestones": [
+  {
+   "id": "software",
+   "title": "Software that works without hardware",
+   "summary": "The app, simulator and provider adapters run on a computer or phone, tested without paid services.",
+   "done": true,
+   "itemsDone": 5,
+   "itemsTotal": 5
+  },
+  {
+   "id": "frame",
+   "title": "Frame one use",
+   "summary": "Choose who it is for first, and what it keeps.",
+   "done": false,
+   "itemsDone": 1,
+   "itemsTotal": 3
+  },
+  {
+   "id": "platform",
+   "title": "Prove platform access",
+   "summary": "Show that handwriting on real glasses reaches a web app and an answer comes back.",
+   "done": false,
+   "itemsDone": 0,
+   "itemsTotal": 3
+  },
+  {
+   "id": "flow",
+   "title": "Test the flow",
+   "summary": "Watch people use it before polishing further.",
+   "done": false,
+   "itemsDone": 2,
+   "itemsTotal": 3
+  },
+  {
+   "id": "glasses",
+   "title": "Build the glasses app",
+   "summary": "The 600 by 600 view, safe keys and spending limits, checked on glasses.",
+   "done": false,
+   "itemsDone": 3,
+   "itemsTotal": 4
+  },
+  {
+   "id": "history",
+   "title": "Add phone history",
+   "summary": "Find, delete and reuse past answers on your phone.",
+   "done": false,
+   "itemsDone": 3,
+   "itemsTotal": 4
+  },
+  {
+   "id": "pilot",
+   "title": "Pilot and decide",
+   "summary": "Try it with a small group and decide what happens next.",
+   "done": false,
+   "itemsDone": 0,
+   "itemsTotal": 3
+  }
+ ],
+ "items": [
+  {
+   "title": "Review every question before it is sent",
+   "summary": "Nothing leaves the device until you confirm.",
+   "type": "feature",
+   "status": "done",
+   "milestoneId": "software",
+   "completedAt": "2026-12-22"
+  },
+  {
+   "title": "Provider adapters: simulated, Ollama, OpenAI and Claude",
+   "summary": "Tested against fake services. No paid requests were made.",
+   "type": "feature",
+   "status": "done",
+   "milestoneId": "software",
+   "completedAt": "2026-12-22"
+  },
+  {
+   "title": "Simulator with composer, D-pad and Back",
+   "summary": "",
+   "type": "feature",
+   "status": "done",
+   "milestoneId": "software",
+   "completedAt": "2026-12-22"
+  },
+  {
+   "title": "Relay with pairing codes, signed requests and revocation",
+   "summary": "Runs on your own computer. Not yet used from real glasses.",
+   "type": "feature",
+   "status": "done",
+   "milestoneId": "software",
+   "completedAt": "2026-12-22"
+  },
+  {
+   "title": "Automated unit and browser tests",
+   "summary": "",
+   "type": "task",
+   "status": "done",
+   "milestoneId": "software",
+   "completedAt": "2026-12-22"
+  },
+  {
+   "title": "Try “Continue with ChatGPT” with a real account",
+   "summary": "Built from OpenAI’s documentation and tested with a fake provider only.",
+   "type": "task",
+   "status": "backlog",
+   "milestoneId": "",
+   "completedAt": null
+  },
+  {
+   "title": "Pick the first audience and situation",
+   "summary": "",
+   "type": "research",
+   "status": "backlog",
+   "milestoneId": "frame",
+   "completedAt": null
+  },
+  {
+   "title": "Decide what is stored and how it is deleted",
+   "summary": "History is opt-in and can be erased from the app.",
+   "type": "task",
+   "status": "done",
+   "milestoneId": "frame",
+   "completedAt": "2026-12-22"
+  },
+  {
+   "title": "Interview 8 to 12 likely users",
+   "summary": "",
+   "type": "research",
+   "status": "backlog",
+   "milestoneId": "frame",
+   "completedAt": null
+  },
+  {
+   "title": "Verify developer account and device versions",
+   "summary": "",
+   "type": "hardware",
+   "status": "backlog",
+   "milestoneId": "platform",
+   "completedAt": null
+  },
+  {
+   "title": "Receive handwritten text in a web app on real glasses",
+   "summary": "",
+   "type": "hardware",
+   "status": "backlog",
+   "milestoneId": "platform",
+   "completedAt": null
+  },
+  {
+   "title": "Send to an AI and show or speak the reply on glasses",
+   "summary": "",
+   "type": "hardware",
+   "status": "backlog",
+   "milestoneId": "platform",
+   "completedAt": null
+  },
+  {
+   "title": "Sketch screens at 600 by 600",
+   "summary": "",
+   "type": "task",
+   "status": "done",
+   "milestoneId": "flow",
+   "completedAt": "2026-12-22"
+  },
+  {
+   "title": "Build a clickable prototype",
+   "summary": "",
+   "type": "feature",
+   "status": "done",
+   "milestoneId": "flow",
+   "completedAt": "2026-12-22"
+  },
+  {
+   "title": "Watch 8 people use it",
+   "summary": "Target: 80% of questions sent without edits, in under 15 seconds.",
+   "type": "research",
+   "status": "backlog",
+   "milestoneId": "flow",
+   "completedAt": null
+  },
+  {
+   "title": "Confirm, rewrite, cancel and error states",
+   "summary": "",
+   "type": "feature",
+   "status": "done",
+   "milestoneId": "glasses",
+   "completedAt": "2026-12-22"
+  },
+  {
+   "title": "Keep provider keys off the glasses",
+   "summary": "",
+   "type": "feature",
+   "status": "done",
+   "milestoneId": "glasses",
+   "completedAt": "2026-12-22"
+  },
+  {
+   "title": "Rate limit every paired device",
+   "summary": "",
+   "type": "feature",
+   "status": "done",
+   "milestoneId": "glasses",
+   "completedAt": "2026-12-22"
+  },
+  {
+   "title": "Run the hardware checklist on real glasses",
+   "summary": "",
+   "type": "hardware",
+   "status": "backlog",
+   "milestoneId": "glasses",
+   "completedAt": null
+  },
+  {
+   "title": "Save, search and delete history",
+   "summary": "",
+   "type": "feature",
+   "status": "done",
+   "milestoneId": "history",
+   "completedAt": "2026-12-22"
+  },
+  {
+   "title": "Show which provider answered",
+   "summary": "",
+   "type": "feature",
+   "status": "done",
+   "milestoneId": "history",
+   "completedAt": "2026-12-22"
+  },
+  {
+   "title": "Remember corrections, with a reset",
+   "summary": "",
+   "type": "feature",
+   "status": "done",
+   "milestoneId": "history",
+   "completedAt": "2026-12-22"
+  },
+  {
+   "title": "Check it on a real iPhone and Android phone",
+   "summary": "So far only tested at phone screen sizes on a computer.",
+   "type": "task",
+   "status": "backlog",
+   "milestoneId": "history",
+   "completedAt": null
+  },
+  {
+   "title": "Run a pilot with 10 to 20 people",
+   "summary": "",
+   "type": "research",
+   "status": "backlog",
+   "milestoneId": "pilot",
+   "completedAt": null
+  },
+  {
+   "title": "Measure correction rate and time to answer",
+   "summary": "",
+   "type": "research",
+   "status": "backlog",
+   "milestoneId": "pilot",
+   "completedAt": null
+  },
+  {
+   "title": "Decide what happens next",
+   "summary": "",
+   "type": "task",
+   "status": "backlog",
+   "milestoneId": "pilot",
+   "completedAt": null
+  }
+ ],
+ "updates": [
+  {
+   "date": "2026-12-22",
+   "title": "A working app, a simulator and clearer limits",
+   "body": "Curlew now runs on a computer or phone: write, check, send, read or hear the answer. Provider adapters, a glasses-sized view and a pairing relay are built. None of it has been tested on glasses hardware yet."
+  },
+  {
+   "date": "2026-12-21",
+   "title": "Curlew is open source",
+   "body": "First public website and prototype, published under the MIT license."
+  }
+ ]
+}

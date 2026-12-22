@@ -25,6 +25,7 @@ export function createMemory(storage) {
       if (!settings().history) return false;
       return write('curlew.history', [{ ...entry, at: now }, ...read('curlew.history', [])].slice(0, HISTORY_LIMIT));
     },
+    restore(entry) { write('curlew.history', [...read('curlew.history', []), entry].sort((a, b) => b.at - a.at).slice(0, HISTORY_LIMIT)); },
     forget(at) { write('curlew.history', read('curlew.history', []).filter((e) => e.at !== at)); },
     clearHistory() { drop('curlew.history'); },
 

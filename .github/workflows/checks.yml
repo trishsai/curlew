@@ -10,8 +10,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Check website
+      - name: Check the pages
         run: node scripts/check.mjs
+      - name: Build
+        run: node scripts/build.mjs
       - name: Test app
         working-directory: app
         run: npm test
+      - name: Test dashboard
+        working-directory: studio
+        run: npm ci --ignore-scripts && npm test
