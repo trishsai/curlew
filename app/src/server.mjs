@@ -1,88 +1,93 @@
-// Local-only server: serves the app and forwards confirmed questions to a provider.
+// Local bridge: serves the app to this computer only and forwards confirmed questions to a provider.
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
-import { extname, join, normalize, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { getKey } from './credentials.mjs';
+import { findKey, getKey, saveKey } from './credentials.mjs';
 import { CurlewError } from './errors.mjs';
+import { describeProviders, handleAsk, parseJson, readBody, securityHeaders, sendError, sendJson, serveStatic } from './http.mjs';
 import { providers as defaultProviders } from './providers/index.mjs';
-import { MAX_PROMPT } from '../public/core/session.js';
 
-const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url));
-const SITE = fileURLToPath(new URL('../../dist/', import.meta.url)); // shared brand tokens and assets
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png' };
-const HEADERS = {
-  'content-security-policy': "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
-  'x-content-type-options': 'nosniff',
-  'referrer-policy': 'no-referrer',
-  'cache-control': 'no-store',
-};
+export function createApp({
+  providers = defaultProviders, env = process.env, keyFor = (id) => getKey(id, env),
+  timeoutMs, chatgpt = null, relay = null,
+} = {}) {
+  const keySource = async (id) => (await findKey(id, env))?.source;
+  const describe = () => describeProviders({ providers, env, keyFor, keySource, chatgpt });
+  const find = (id) => {
+    if (!Object.hasOwn(providers, id)) throw new CurlewError('bad_request', 'Unknown provider.', 404);
+    return providers[id];
+  };
+  const need = (thing, message) => {
+    if (!thing) throw new CurlewError('unavailable', message, 404);
+    return thing;
+  };
+  const relayOff = 'The glasses relay is off. Start Curlew with CURLEW_RELAY=1.';
 
-const send = (res, status, body, type = 'application/json') => {
-  res.writeHead(status, { ...HEADERS, 'content-type': type });
-  res.end(type === 'application/json' ? JSON.stringify(body) : body);
-};
+  async function api(req, res, pathname) {
+    const method = req.method;
+    const provider = pathname.match(/^\/api\/providers\/([a-z]+)\/(test|key)$/);
+    const device = pathname.match(/^\/api\/relay\/devices\/([\w-]{1,64})$/);
 
-async function readJson(req) {
-  let size = 0;
-  const chunks = [];
-  for await (const chunk of req) {
-    size += chunk.length;
-    if (size > 8_192) throw new CurlewError('too_large', 'That question is too long.', 413);
-    chunks.push(chunk);
+    if (method === 'GET' && pathname === '/api/status') return sendJson(res, 200, { bridge: true, relay: relay ? { url: relay.url } : null });
+    if (method === 'GET' && pathname === '/api/providers') return sendJson(res, 200, await describe());
+
+    if (method === 'POST' && pathname === '/api/ask') {
+      const body = parseJson(await readBody(req));
+      const result = await handleAsk({ res, body, providers, env, keyFor, timeoutMs });
+      return result && sendJson(res, 200, result);
+    }
+
+    if (provider && provider[2] === 'test' && method === 'POST') {
+      const p = find(provider[1]);
+      const key = p.needsKey ? await keyFor(p.id) : null;
+      if (p.needsKey && !key) throw new CurlewError('no_key', 'No API key is set up for this provider.', 409);
+      const message = p.test
+        ? await p.test({ key, model: p.defaultModel(env), env, signal: AbortSignal.timeout(10_000) })
+        : 'Ready. Replies are simulated.';
+      return sendJson(res, 200, { message });
+    }
+
+    if (provider && provider[2] === 'key' && (method === 'POST' || method === 'DELETE')) {
+      const p = find(provider[1]);
+      if (!p.needsKey) throw new CurlewError('bad_request', 'This provider has no API key.', 400);
+      let key = null;
+      if (method === 'POST') {
+        key = parseJson(await readBody(req, 2048)).key;
+        key = typeof key === 'string' ? key.trim() : '';
+        if (!/^[\x21-\x7e]{20,300}$/.test(key)) throw new CurlewError('bad_request', 'That does not look like an API key.', 400);
+      }
+      await saveKey(p.id, key, env);
+      // A key from the environment or Keychain still applies after the saved one is removed.
+      return sendJson(res, 200, { source: (await keySource(p.id)) ?? null });
+    }
+
+    if (method === 'POST' && pathname === '/api/chatgpt/connect') {
+      const redirect = `http://127.0.0.1:${req.socket.localPort}/auth/callback`;
+      return sendJson(res, 200, { url: await need(chatgpt, 'ChatGPT sign-in is not available.').start(redirect) });
+    }
+    if (method === 'POST' && pathname === '/api/chatgpt/disconnect') {
+      const result = await need(chatgpt, 'ChatGPT sign-in is not available.').disconnect();
+      providers.chatgpt?.forget?.();
+      return sendJson(res, 200, result);
+    }
+
+    if (method === 'POST' && pathname === '/api/relay/pairing') return sendJson(res, 200, need(relay, relayOff).startPairing());
+    if (method === 'GET' && pathname === '/api/relay/devices') return sendJson(res, 200, await need(relay, relayOff).devices());
+    if (method === 'DELETE' && device) return sendJson(res, 200, { revoked: await need(relay, relayOff).revoke(device[1]) });
+
+    throw new CurlewError('not_found', 'No such endpoint.', 404);
   }
-  try {
-    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
-  } catch {
-    throw new CurlewError('bad_request', 'The request was not valid JSON.', 400);
-  }
-}
 
-export function createApp({ providers = defaultProviders, env = process.env, keyFor = (id) => getKey(id, env), timeoutMs = 30_000 } = {}) {
-  async function listProviders() {
-    return Promise.all(Object.values(providers).map(async (p) => ({
-      id: p.id, label: p.label, model: p.model(env), ready: !p.needsKey || Boolean(await keyFor(p.id)),
-    })));
-  }
-
-  async function ask(req, res) {
-    if (!/^application\/json\b/.test(req.headers['content-type'] ?? '')) throw new CurlewError('bad_request', 'Send JSON.', 415);
-    const body = await readJson(req);
-    const text = typeof body?.text === 'string' ? body.text.trim() : '';
-    const provider = Object.hasOwn(providers, body?.provider) ? providers[body.provider] : null;
-    if (!provider) throw new CurlewError('bad_request', 'Unknown provider.', 400);
-    if (!text) throw new CurlewError('bad_request', 'Write a question first.', 400);
-    if (text.length > MAX_PROMPT) throw new CurlewError('too_large', 'That question is too long.', 413);
-    if (body.consent !== true) throw new CurlewError('consent', 'Review and confirm the question before it is sent.', 400);
-    const key = provider.needsKey ? await keyFor(provider.id) : null;
-    if (provider.needsKey && !key) throw new CurlewError('no_key', 'No API key is set up for this provider.', 409);
-
-    const cancel = new AbortController();
-    res.on('close', () => { if (!res.writableFinished) cancel.abort(); }); // the person cancelled
-    const timeout = AbortSignal.timeout(timeoutMs);
+  async function callback(res, url) {
+    let outcome = 'failed';
     try {
-      const result = await provider.ask({ text, key, model: provider.model(env), signal: AbortSignal.any([cancel.signal, timeout]) });
-      send(res, 200, { ...result, provider: provider.id });
+      const { planEnabled } = await need(chatgpt, 'ChatGPT sign-in is not available.').finish(url.searchParams);
+      providers.chatgpt?.forget?.();
+      outcome = planEnabled ? 'connected' : 'noplan';
     } catch (error) {
-      if (cancel.signal.aborted) return;
-      if (timeout.aborted) throw new CurlewError('timeout', 'The provider took too long. Try again.', 504);
-      throw error;
+      if (!(error instanceof CurlewError)) console.error('Sign-in failed:', error?.name);
     }
-  }
-
-  async function file(res, pathname) {
-    const fromSite = pathname.startsWith('/site/');
-    const root = fromSite ? SITE : PUBLIC;
-    let rel = fromSite ? pathname.slice(6) : pathname.slice(1) || 'index.html';
-    if (fromSite && !(rel === 'styles.css' || rel.startsWith('assets/'))) rel = '';
-    const path = normalize(join(root, rel));
-    const type = TYPES[extname(path)];
-    if (!rel || !type || !path.startsWith(root.endsWith(sep) ? root : root + sep)) return send(res, 404, 'Not found', 'text/plain');
-    try {
-      send(res, 200, await readFile(path), type);
-    } catch {
-      send(res, 404, 'Not found', 'text/plain');
-    }
+    // Drop the code and state from the address bar.
+    res.writeHead(303, { ...securityHeaders(), location: `/#/providers?chatgpt=${outcome}` });
+    res.end();
   }
 
   return createServer(async (req, res) => {
@@ -94,17 +99,13 @@ export function createApp({ providers = defaultProviders, env = process.env, key
       if (!hosts.includes(req.headers.host) || (origin && !hosts.map((h) => `http://${h}`).includes(origin))) {
         throw new CurlewError('forbidden', 'This server only answers its own page on this computer.', 403);
       }
-      const { pathname } = new URL(req.url, 'http://localhost');
-      if (req.method === 'POST' && pathname === '/api/ask') return await ask(req, res);
-      if (req.method !== 'GET') return send(res, 405, 'Method not allowed', 'text/plain');
-      if (pathname === '/api/providers') return send(res, 200, await listProviders());
-      return await file(res, pathname);
+      const url = new URL(req.url, 'http://localhost');
+      if (url.pathname.startsWith('/api/')) return await api(req, res, url.pathname);
+      if (req.method !== 'GET') throw new CurlewError('bad_request', 'Method not allowed.', 405);
+      if (url.pathname === '/auth/callback') return await callback(res, url);
+      return await serveStatic(res, url.pathname);
     } catch (error) {
-      const known = error instanceof CurlewError;
-      if (!known) console.error('Unexpected server error:', error?.name); // no prompts or keys in logs
-      if (!res.headersSent && !res.destroyed) {
-        send(res, known ? error.status : 500, { error: { code: known ? error.code : 'internal', message: known ? error.message : 'Something went wrong. Try again.' } });
-      }
+      sendError(res, error);
     }
   });
 }

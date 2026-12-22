@@ -1,33 +1,43 @@
 import { CurlewError } from '../errors.mjs';
+import { INSTRUCTIONS } from '../../public/core/limits.js';
 
-export const INSTRUCTIONS =
-  'You answer questions shown on a small smart-glasses display and sometimes read aloud. ' +
-  'Reply in plain text, no markdown, at most three short sentences. ' +
-  'The question was handwritten and may contain small recognition mistakes. If it is unclear, ask what was meant.';
+export { INSTRUCTIONS };
 
-export async function postJson(fetchImpl, url, headers, body, signal) {
-  let response;
+/** Turn an HTTP failure into a message that is safe to show: never the upstream body, never the key. */
+export function httpError(status) {
+  if (status === 401 || status === 403) return new CurlewError('auth', 'The provider rejected the API key. Check the key and its billing.');
+  if (status === 429) return new CurlewError('rate_limit', 'The provider is rate limiting you or your credit is used up. Try again later.', 429);
+  if (status === 404 || status === 400) return new CurlewError('bad_request', 'The provider rejected the request. Check the model name.');
+  return new CurlewError('provider', `The provider had a problem (HTTP ${status}). Try again.`);
+}
+
+async function call(fetchImpl, url, init) {
   try {
-    response = await fetchImpl(url, {
-      method: 'POST', signal, redirect: 'error',
-      headers: { 'content-type': 'application/json', ...headers },
-      body: JSON.stringify(body),
-    });
+    return await fetchImpl(url, { redirect: 'error', ...init });
   } catch (error) {
-    if (signal?.aborted) throw error;
+    if (init.signal?.aborted) throw error;
     throw new CurlewError('network', 'Could not reach the AI provider. Check your connection and try again.');
   }
-  if (!response.ok) {
-    const s = response.status;
-    if (s === 401 || s === 403) throw new CurlewError('auth', 'The provider rejected the API key. Check the key and its billing.');
-    if (s === 429) throw new CurlewError('rate_limit', 'The provider is rate limiting you or your credit is used up. Try again later.', 429);
-    if (s === 404 || s === 400) throw new CurlewError('bad_request', 'The provider rejected the request. Check the model name.');
-    throw new CurlewError('provider', `The provider had a problem (HTTP ${s}). Try again.`);
-  }
+}
+
+async function json(response, signal) {
   try {
     return await response.json();
   } catch (error) {
     if (signal?.aborted) throw error;
     throw new CurlewError('provider', 'The provider sent an unreadable reply.');
   }
+}
+
+export async function postJson(fetchImpl, url, headers, body, signal) {
+  const response = await call(fetchImpl, url, { method: 'POST', signal, headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) });
+  if (!response.ok) throw httpError(response.status);
+  return json(response, signal);
+}
+
+/** A free metadata request, used by "Test connection". No tokens are generated. */
+export async function getJson(fetchImpl, url, headers, signal) {
+  const response = await call(fetchImpl, url, { signal, headers });
+  if (!response.ok) throw httpError(response.status);
+  return json(response, signal);
 }

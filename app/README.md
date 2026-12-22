@@ -22,9 +22,21 @@ The default provider is an offline simulated reply: free, no key, no network.
 
 Add `?glasses` to the address to see only the 600 × 600 app.
 
-## Real AI replies (optional, billed by the provider)
+## Free replies on your own computer
 
-You need an **API key**. A ChatGPT or Claude subscription is not an API key.
+Install [Ollama](https://ollama.com/), pull a small model, then choose it under **Providers**. The question stays on your machine. Set `CURLEW_OLLAMA_URL` if Ollama listens somewhere else.
+
+## Your ChatGPT plan (preview)
+
+In the locally run app, **Providers › Continue with ChatGPT** signs in through OpenAI's flow for local apps and uses your plan's limits. It is built and tested against fake responses, **not yet with a real account**. The sign-in is never available on the hosted copy.
+
+## Glasses or a second device
+
+`CURLEW_RELAY=1 npm start` starts a pairing relay. Put it behind your own HTTPS tunnel, set `CURLEW_PUBLIC_URL` to that address, and pair under **Device**. It has not been tried with real glasses.
+
+## API keys (optional, billed by the provider)
+
+For these you need an **API key**. A Claude subscription is not an API key.
 
 - Claude: a key from the [Claude Console](https://platform.claude.com/).
 - OpenAI: a key from the [OpenAI platform](https://platform.openai.com/api-keys).

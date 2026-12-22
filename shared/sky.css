@@ -1,0 +1,29 @@
+/* The photograph behind everything: soft drift, a little parallax, film grain.
+   Markup: <div class="sky" aria-hidden="true"></div> as the first child of body. */
+/* The grade turns the photographs' peach light toward rose and keeps the blues clean; night is
+   pulled toward blue-gray so it does not wash the interface in mauve. */
+:root { --sky-img: url(sky/blue-hour.webp); --sky-grade: hue-rotate(-12deg) saturate(1.14); }
+@media (prefers-color-scheme: dark) { :root { --sky-img: url(sky/dusk-moon.webp); --sky-grade: hue-rotate(-34deg) saturate(0.82) brightness(0.6); } }
+:root[data-theme="light"] { --sky-img: url(sky/blue-hour.webp); --sky-grade: hue-rotate(-12deg) saturate(1.14); }
+:root[data-theme="dark"] { --sky-img: url(sky/dusk-moon.webp); --sky-grade: hue-rotate(-34deg) saturate(0.82) brightness(0.6); }
+
+.sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--bg); pointer-events: none; }
+.sky::before {
+  content: ""; position: absolute; inset: -4%; background: var(--sky-img) center / cover no-repeat;
+  filter: var(--sky-grade);
+  translate: calc(var(--px, 0) * -14px) calc(var(--py, 0) * -10px);
+  animation: drift 46s ease-in-out infinite alternate; will-change: transform;
+}
+.sky::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    url(sky/grain.svg),
+    radial-gradient(130% 90% at 50% 0%, transparent 46%, light-dark(rgb(218 230 252 / 0.38), rgb(6 10 20 / 0.5)) 100%),
+    linear-gradient(light-dark(rgb(232 240 255 / 0.2), rgb(14 30 66 / 0.24)), light-dark(rgb(238 232 250 / 0.2), rgb(9 17 40 / 0.46)));
+  background-blend-mode: soft-light, normal, normal;
+}
+@keyframes drift { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.09) translate(-1.6%, -1.2%); } }
+
+@media (prefers-reduced-motion: reduce) { .sky::before { animation: none; translate: none; } }
+@media (forced-colors: active) { .sky { display: none; } }
+:root[data-motion="off"] .sky::before { animation-play-state: paused; }
