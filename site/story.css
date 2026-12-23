@@ -1,7 +1,7 @@
-/* The four moves. Two presentations of the same list:
-   plain cards (no script, reduced motion, short screens), and, with .live, the liquid story. */
+/* The four moves and the glasses. Two presentations of the same content: plain cards and a still
+   picture (no script, reduced motion, short screens), and, with .live, the scrolled sequence. */
 .story { position: relative; }
-.story-rim, .story-rail, .story-hint { display: none; }
+.story-rim, .story-rail, .story-hint, .story-night { display: none; }
 .story-front { padding-top: var(--s7); }
 .story-front h2 { font-size: var(--text-2xl); letter-spacing: -0.028em; }
 .story-front p { margin-top: var(--s2); color: var(--muted); }
@@ -39,8 +39,17 @@
 .say-bars { display: flex; align-items: center; gap: 3px; height: 58px; margin-top: var(--s4); }
 .say-bars i { flex: 1; height: 100%; border-radius: 3px; background: linear-gradient(var(--sky-blue), var(--pink)); scale: 1 calc(0.08 + var(--h) * clamp(0, calc((var(--t) * 1.15 - var(--at)) * 6), 1) * 0.92); }
 
-/* ---------- the liquid version ---------- */
-.story.live { height: 560vh; height: 560lvh; margin-top: var(--s5); }
+/* the glasses, standing still */
+.story-end { position: relative; width: min(1120px, 100% - 40px); margin: var(--s3) auto 0; border-radius: 26px; overflow: hidden; background: linear-gradient(170deg, #090f2a 6%, #152050 52%, #30295e 100%); color: var(--lens-ink); box-shadow: var(--shadow-1); }
+.story-end canvas { display: block; width: 100%; height: clamp(330px, 42vw, 500px); }
+.lens-answer { position: absolute; top: 0; left: 0; width: 330px; margin: 0; transform-origin: 0 0; font-size: 1.5rem; font-weight: 560; line-height: 1.4; letter-spacing: -0.012em; }
+.lens-answer:not([style]) { visibility: hidden; }
+.story-end figcaption { position: absolute; inset: auto var(--s5) var(--s5); font-size: var(--text-l); font-weight: 560; text-align: center; text-wrap: balance; }
+.story-end small { display: block; margin-top: var(--s1); color: var(--lens-muted); font-size: var(--text-s); font-weight: 400; }
+
+/* ---------- the scrolled version ---------- */
+/* one screen, plus the length of the timeline in story.js */
+.story.live { height: 675vh; height: 675lvh; margin-top: var(--s5); }
 .live .story-stage { position: sticky; top: 0; z-index: 1; height: 100vh; height: 100dvh; overflow: hidden; pointer-events: none; }
 .live .story-front { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; padding: 0; text-align: center; }
 .live .story-front h2 { font-size: var(--text-display); line-height: 1.04; letter-spacing: -0.04em; max-width: 14ch; }
@@ -48,58 +57,59 @@
 .live .story-hint { display: grid; justify-items: center; gap: 2px; margin-top: var(--s6); font-size: var(--text-s); font-weight: 600; }
 .story-hint .icon { animation: nudge 1.8s ease-in-out infinite; }
 @keyframes nudge { 50% { translate: 0 5px; } }
-.live .story-lens { position: absolute; inset: 0; clip-path: inset(50%); pointer-events: auto; color: var(--lens-ink);
-  background:
-    radial-gradient(70vmax 50vmax at calc(78% - var(--all, 0) * 56%) calc(8% + var(--all, 0) * 16%), rgb(120 140 255 / 0.34), transparent 70%),
-    radial-gradient(70vmax 46vmax at calc(10% + var(--all, 0) * 74%) 108%, rgb(255 143 190 / 0.34), transparent 70%),
-    linear-gradient(170deg, #090f2a 6%, #152050 52%, #30295e 100%); }
-.live .story-lens::after { content: ""; position: absolute; inset: 0; background: url(shared/sky/grain.svg); opacity: 0.5; mix-blend-mode: soft-light; pointer-events: none; }
-.live .scenes { position: absolute; inset: 0; display: block; width: auto; margin: 0; }
+.live .story-lens { position: absolute; inset: 0; clip-path: inset(50%); pointer-events: auto; color: var(--lens-ink); }
+/* The night. glasses.js draws the same one, so keep the two in step. */
+.live .story-night { display: block; position: absolute; inset: 0; overflow: hidden; background: linear-gradient(170deg, #090f2a 6%, #152050 52%, #30295e 100%); }
+.story-night::before, .story-night::after { content: ""; position: absolute; width: 140vmax; translate: -50% -50%; background: radial-gradient(closest-side, var(--light), transparent 70%); will-change: transform; }
+.story-night::before { --light: rgb(255 143 190 / 0.34); left: 10%; top: 108%; height: 92vmax; transform: translate(calc(var(--all, 0) * 74vw), 0); }
+.story-night::after { --light: rgb(120 140 255 / 0.34); left: 78%; top: 8%; height: 100vmax; transform: translate(calc(var(--all, 0) * -56vw), calc(var(--all, 0) * 16vh)); }
+.live .scenes { position: absolute; z-index: 1; inset: 0; display: block; width: auto; margin: 0; }
 .live .scene { position: absolute; top: 50%; left: 50%; display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: center; gap: var(--s7); width: min(960px, 100% - 40px); padding: 0; background: none; box-shadow: none; opacity: 0; --t: 0; --shift: 1;
   translate: -50% calc(-50% + var(--shift) * 54px); filter: blur(calc(max(var(--shift), calc(var(--shift) * -1)) * 10px)); }
+.live .scene .art-say { transform-origin: 0 0; }
+.through .scene { filter: none; }
+.through .art-say { will-change: transform; }
 .live .scene h3 { font-size: var(--text-display); letter-spacing: -0.04em; line-height: 1.05; }
 .live .art-ink svg { max-height: 260px; }
 .live .fix-q { font-size: 2rem; }
 .live .art-say p { font-size: 1.5rem; }
-/* The dock: four equal places and one pearl that slides between them. The labels never move. */
-.live .story-rail { position: absolute; bottom: max(22px, calc(env(safe-area-inset-bottom) + 8px)); left: 50%; z-index: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(440px, 100% - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)); padding: 6px; translate: -50% 0; border-radius: var(--r-round); background: rgb(34 42 88 / 0.94); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 14px 34px -16px #000; opacity: var(--dock, 1); }
-.live .story-rail:focus-within { opacity: 1; }
-@media (pointer: fine) { .live .story-rail { background: rgb(255 255 255 / 0.09); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass); } }
-.story-rail::before { content: ""; position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / 4); border-radius: var(--r-round); background: var(--pearl); transform: translateX(calc(var(--at, 0) * 100%)); transition: transform 260ms var(--ease-out); }
-.story-rail button { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; height: 40px; padding: 0 4px; border: 0; border-radius: var(--r-round); background: transparent; color: var(--lens-muted); font-size: var(--text-s); font-weight: 600; line-height: 1; touch-action: manipulation; transition: color 140ms ease, background-color var(--d-hover) ease, scale 100ms ease-out; }
-.story-rail button:active { scale: 0.96; }
-@media (hover: hover) { .story-rail button:not([aria-current="true"]):hover { color: var(--lens-ink); background: rgb(255 255 255 / 0.1); } }
+/* The thread: four places on one line, set on the same column as the moves above it. Icons and labels
+   never travel; only the line and the pearl do (thread.js). */
+.live .story-rail { position: absolute; bottom: clamp(28px, 8.5vh, 84px); left: 50%; z-index: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(960px, 100% - 40px); translate: -50% 0; opacity: 0; visibility: visible; /* reachable by keyboard even while the pool is closed */ }
+.thread { position: absolute; top: 0; left: 0; width: 100%; height: 44px; overflow: visible; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none;
+  mask: linear-gradient(90deg, transparent, #000 9% 91%, transparent); }
+.thread-ahead { stroke: rgb(188 204 255 / 0.26); }
+.thread-done { stroke: url(#thread); }
+.pearl { position: absolute; top: 0; left: 0; z-index: 2; width: 44px; height: 44px; border-radius: 50%; background: var(--pearl); box-shadow: 0 0 0 5px rgb(180 190 255 / 0.14), 0 0 34px 2px rgb(170 176 255 / 0.5); pointer-events: none; will-change: transform; }
+.story-rail button { position: relative; display: grid; justify-items: center; align-content: start; gap: var(--s2); min-width: 0; height: 68px; padding: 2px 0 0; border: 0; border-radius: var(--r-l); background: none; color: var(--lens-ink); font-size: 0.8125rem; font-weight: 600; line-height: 1; touch-action: manipulation; --on: 0; --passed: 0; --full: 0; }
+.story-rail button:nth-of-type(1) { --tint: #cde5ff; }
+.story-rail button:nth-of-type(2) { --tint: #d9ddfd; }
+.story-rail button:nth-of-type(3) { --tint: #e9daf7; }
+.story-rail button:nth-of-type(4) { --tint: #f8d5e5; }
+.node { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: color-mix(in srgb, var(--tint) calc(var(--full) * 100%), color-mix(in srgb, #5a64b4 calc(var(--passed) * 70%), #242d60)); box-shadow: inset 0 0 0 1px rgb(188 204 255 / 0.2); }
+.node .icon { position: relative; z-index: 3; color: color-mix(in srgb, var(--pearl-ink) calc(var(--on) * 100%), #d6defb); transition: scale 100ms ease-out; }
+.story-rail button > span { opacity: calc(0.72 + var(--on) * 0.28); }
+.story-rail button:active .icon { scale: 0.86; }
+@media (hover: hover) { .story-rail button:hover .node { box-shadow: inset 0 0 0 1px rgb(220 228 255 / 0.75); } }
 .story-rail button:focus-visible { outline-color: #bcd4ff; }
-.story-rail button[aria-current="true"] { color: var(--pearl-ink); }
+
+/* the glasses, moving */
+.live .story-end { position: absolute; inset: 0; width: auto; margin: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; pointer-events: none; }
+.live .story-end canvas { position: absolute; inset: 0; height: 100%; visibility: hidden; }
+.live .lens-answer { display: none; }
+.live .story-end figcaption { inset: auto auto calc(clamp(28px, 8.5vh, 84px) + 68px + clamp(18px, 4.5vh, 44px)) 50%; width: min(520px, 100% - 40px); translate: -50% 0; font-size: 1.25rem; letter-spacing: -0.012em; visibility: hidden; }
+
 .live .story-rim { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; fill: none; stroke: url(#rim); }
 .rim-glow { stroke-width: 14; opacity: 0.34; }
 .rim-line { stroke-width: 1.6; }
 
-/* ---------- the finish ---------- */
-/* One line through the four moves, ice to rose, then a stem down into the app. In the liquid version
-   it waits under the pool and is uncovered as the pool drains, so there is never an empty screen. */
-.finish { display: grid; justify-items: center; gap: var(--s3); width: min(520px, 100% - 28px); margin: var(--s6) auto 0; }
-/* Tall enough that the section after it stays below the screen until the pool has gone. */
-.story.live + .finish { grid-template-rows: auto auto minmax(40px, 1fr); min-height: 74vh; min-height: 74lvh; margin-top: -88vh; margin-top: -88lvh; padding-top: var(--s6); }
-.story.live + .finish .finish-stem { height: auto; }
-/* The story's empty box reaches over what follows; positioned, these sit above it and can be tapped,
-   while the pool (z-index 1) still covers them until it has drained. */
-.story.live + .finish, .story.live + .finish + #see { position: relative; }
-.finish-line { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; margin: 0; padding: 0; list-style: none; opacity: var(--arrive, 1); }
-.finish-line::before { content: ""; position: absolute; top: 21px; left: 12.5%; right: 12.5%; height: 2px; border-radius: 1px; background: linear-gradient(90deg, var(--sky-blue), var(--violet) 50%, var(--pink)); transform-origin: left; scale: var(--draw, 1) 1; }
-.finish-line li { --on: clamp(0, calc(var(--draw, 1) * 3.6 - var(--i) + 0.6), 1); }
-.finish-line li:nth-child(1) { --tint: #cde5ff; }
-.finish-line li:nth-child(2) { --tint: #d9ddfd; }
-.finish-line li:nth-child(3) { --tint: #e9daf7; }
-.finish-line li:nth-child(4) { --tint: #f8d5e5; }
-.finish button { display: grid; justify-items: center; gap: 6px; width: 100%; min-height: var(--control); padding: 0; border: 0; border-radius: var(--r-m); background: none; color: var(--ink); font-size: var(--text-s); font-weight: 650; }
-.finish-node { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: color-mix(in srgb, var(--tint) calc(var(--on) * 100%), var(--surface-solid)); color: color-mix(in srgb, var(--pearl-ink) calc(var(--on) * 100%), var(--accent)); box-shadow: 0 0 0 1px var(--line), 0 10px 22px -14px rgb(30 60 150 / 0.7); transition: translate 420ms var(--ease-bounce), box-shadow var(--d-hover) ease; }
-.finish button:hover .finish-node { translate: 0 -3px; box-shadow: 0 0 0 1px var(--line-strong), 0 14px 24px -14px rgb(30 60 150 / 0.8); }
-.finish-note { font-weight: 560; text-align: center; text-wrap: balance; opacity: var(--arrive, 1); }
-.finish-stem { width: 2px; height: 40px; border-radius: 1px; background: linear-gradient(var(--pink), var(--violet) 60%, transparent); transform-origin: top; scale: 1 var(--stem, 1); }
-/* what follows is the end of the same column */
-.finish + #see { padding-top: var(--s4); }
-.finish + #see .section-head.row { flex-direction: column; align-items: center; margin-bottom: var(--s4); text-align: center; }
+/* ---------- through the lens ---------- */
+/* The next section waits under the last screen of the story and is seen through the lens before you
+   reach it. Positioned, it sits above the story's empty box and can be tapped; the stage (z-index 1)
+   still covers it until the lens has opened. The lens is its entrance, so it needs no other. */
+.story.live + #see { position: relative; margin-top: -100vh; margin-top: -100lvh; scroll-margin-top: calc(var(--s3) * -1); }
+.story.live + #see .shot img { animation: none; }
+.story.live + #see .section-head.row { flex-direction: column; align-items: center; text-align: center; }
 
 /* ---------- between the hero and the story ---------- */
 /* The cloud and its mark are weather, not a curtain: they sit between the sky and the interface. */
@@ -108,17 +118,21 @@
 .cloud-mark { position: fixed; left: 50%; top: 50%; z-index: -1; width: clamp(96px, 13vw, 150px); translate: -50% calc(-50% + var(--rise, 0px)); overflow: visible; pointer-events: none; visibility: hidden; color: light-dark(#5a55b8, #f1e9ff); fill: currentColor; filter: drop-shadow(0 8px 22px light-dark(rgb(90 80 180 / 0.3), rgb(255 160 210 / 0.45))); }
 .cloud-mark .bill { fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: var(--write, 1); }
 .cloud-mark .ripple { fill: none; stroke: currentColor; stroke-width: 1.2; opacity: calc(1 - var(--write, 1) * 4); }
-.flyer { position: fixed; top: 0; left: 0; z-index: 32; display: flex; align-items: stretch; justify-content: space-between; gap: 4px; padding: 4px; border-radius: var(--r-round); pointer-events: none; visibility: hidden; isolation: isolate; --k: 0;
-  color: color-mix(in srgb, var(--muted), #c2ccf0 calc(var(--k) * 100%)); font-size: var(--text-s); font-weight: 600; }
+.flyer { position: fixed; top: 0; left: 0; z-index: 32; display: flex; align-items: stretch; justify-content: space-between; gap: 4px; padding: 4px; border-radius: var(--r-round); pointer-events: none; visibility: hidden; isolation: isolate; --k: 0; --dusk: clamp(0, calc((var(--k) - 0.04) * 6), 1); --ink: clamp(0, calc((var(--dusk) - 0.5) * 8 + 0.5), 1); /* pill and label darken together, early, so the words always read */
+  color: color-mix(in srgb, var(--muted), #dbe2fb calc(var(--ink) * 100%)); font-size: var(--text-s); font-weight: 600; }
 .flyer.on { visibility: visible; }
 .flyer::before, .flyer::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; }
-.flyer::before { background: var(--surface-solid); box-shadow: var(--shadow-pop); opacity: calc(1 - var(--k)); }
-.flyer::after { background: #222a58; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 14px 34px -16px #000; opacity: var(--k); }
-.flyer > span { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; border-radius: var(--r-round); white-space: nowrap; }
-.flyer > span.on { background: var(--pearl); color: var(--pearl-ink); }
-.flyer svg { width: calc(var(--k) * 1.1em); opacity: var(--k); }
-.flyer b { overflow: hidden; font-weight: inherit; }
-.story.landing .story-rail { opacity: 0; }
+.flyer::before { background: var(--surface-solid); box-shadow: var(--shadow-pop); opacity: clamp(0, calc((0.6 - var(--k)) * 4), 1); }
+.flyer::after { background: #222a58; opacity: calc(var(--dusk) * (1 - var(--land, 0))); }
+.flyer > span { position: relative; flex: 1; display: grid; place-items: center; min-width: 0; border-radius: var(--r-round); white-space: nowrap; }
+.flyer > span::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--pearl); opacity: 0; }
+.flyer > span.on::before { opacity: calc(1 - var(--dusk)); }
+/* by the time it lands, each label hangs under its node exactly as in the thread */
+.flyer b { position: relative; font-weight: inherit; font-size: calc(0.75rem + var(--k) * 0.0625rem); line-height: 1; translate: 0 calc(var(--k) * 23.5px); }
+.flyer > span.on b { color: color-mix(in srgb, var(--pearl-ink) calc(100% - var(--ink) * 100%), var(--lens-ink)); }
+.flyer .node { position: absolute; left: 50%; top: 50%; translate: -50% calc(-50% - var(--k) * 12px); scale: var(--k); opacity: var(--k); --tint: #fff; --full: 0; --passed: 0; --on: 0; }
+.flyer > span.on .node { background: var(--pearl); --on: 1; }
+.live.landing .story-rail { opacity: 0 !important; }
 
 @media (max-width: 760px) {
   .scenes { grid-template-columns: minmax(0, 1fr); width: calc(100% - 28px); }
@@ -127,9 +141,12 @@
   .live .fix-q { font-size: 1.5rem; }
   .live .art-say p { font-size: 1.1875rem; }
   .art-route li { min-width: 72px; }
-  .story-rail button { flex-direction: column; gap: 4px; height: 50px; }
-  /* room for the dock, and nothing that has to be re-rasterised while a finger is moving */
+  .live .story-rail, .live .story-end figcaption { width: calc(100% - 28px); }
+  .live .story-rail { bottom: max(14px, calc(env(safe-area-inset-bottom) + 6px)); }
+  .live .story-end figcaption { bottom: calc(max(14px, env(safe-area-inset-bottom) + 6px) + 68px + clamp(16px, 7vh, 72px)); font-size: 1.125rem; }
+  .story-rail button { font-size: var(--text-s); }
+  .story-end { width: calc(100% - 28px); }
+  /* room for the thread, and nothing that has to be re-rasterised while a finger is moving */
   .live .scene { top: calc(50% - 26px); gap: var(--s5); filter: none; }
   .live .art-ink svg { max-height: min(260px, 30vh); max-height: min(260px, 30svh); }
-  .live .story-lens::after { display: none; }
 }

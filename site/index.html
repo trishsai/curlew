@@ -128,6 +128,7 @@
           <p class="story-hint" aria-hidden="true">Keep scrolling<svg class="icon"><use href="#i-chevron"/></svg></p>
         </header>
         <div class="story-lens">
+          <div class="story-night" aria-hidden="true"></div>
           <ol class="scenes">
             <li class="scene">
               <div class="scene-copy"><p class="scene-n">01</p><h3>Write</h3><p>Handwrite into a text field with the Neural Band. On a phone or computer, type.</p></div>
@@ -155,11 +156,19 @@
               </div>
             </li>
           </ol>
+          <figure class="story-end">
+            <canvas id="story-glass" role="img" aria-label="An illustration of smart glasses seen from the wearer’s side, with a short answer in the right lens"></canvas>
+            <p class="lens-answer" aria-hidden="true">Near the horizon its light crosses more air, which scatters the blue away and lets the warm colours through.</p>
+            <figcaption>Written, checked, sent and heard. Nothing said out loud.<small>Illustration, not a product photo</small></figcaption>
+          </figure>
+          <!-- One thread through the four moves. The line acts out each step; the pearl is where you are. -->
           <div class="story-rail" role="group" aria-label="Jump to a move">
-            <button type="button" aria-current="true"><svg class="icon" aria-hidden="true"><use href="#i-pen"/></svg><span>Write</span></button>
-            <button type="button" aria-current="false"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Check</span></button>
-            <button type="button" aria-current="false"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg><span>Send</span></button>
-            <button type="button" aria-current="false"><svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg><span>Hear</span></button>
+            <svg class="thread" aria-hidden="true"><defs><linearGradient id="thread" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8fc0ff"/><stop offset=".5" stop-color="#b3b0ff"/><stop offset="1" stop-color="#f5a3c6"/></linearGradient></defs><path class="thread-ahead"/><path class="thread-done"/></svg>
+            <i class="pearl" aria-hidden="true"></i>
+            <button type="button" aria-current="true"><i class="node"><svg class="icon" aria-hidden="true"><use href="#i-pen"/></svg></i><span>Write</span></button>
+            <button type="button" aria-current="false"><i class="node"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></i><span>Check</span></button>
+            <button type="button" aria-current="false"><i class="node"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></i><span>Send</span></button>
+            <button type="button" aria-current="false"><i class="node"><svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg></i><span>Hear</span></button>
           </div>
         </div>
         <svg class="story-rim" aria-hidden="true">
@@ -168,18 +177,6 @@
         </svg>
       </div>
     </section>
-
-    <!-- The four moves, joined: where the story's dock comes to rest before the app itself. -->
-    <div class="finish" id="finish">
-      <ol class="finish-line" id="finish-line" aria-label="The four moves">
-        <li style="--i:0"><button type="button" data-move="0"><span class="finish-node"><svg class="icon" aria-hidden="true"><use href="#i-pen"/></svg></span>Write</button></li>
-        <li style="--i:1"><button type="button" data-move="1"><span class="finish-node"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>Check</button></li>
-        <li style="--i:2"><button type="button" data-move="2"><span class="finish-node"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></span>Send</button></li>
-        <li style="--i:3"><button type="button" data-move="3"><span class="finish-node"><svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg></span>Hear</button></li>
-      </ol>
-      <p class="finish-note">Written, checked, sent and heard. Nothing said out loud.</p>
-      <span class="finish-stem" aria-hidden="true"></span>
-    </div>
 
     <section class="wrap section" id="see" aria-labelledby="see-title">
       <header class="section-head row">
