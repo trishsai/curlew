@@ -53,9 +53,13 @@ const builds = {
   },
 };
 
+// External drives leave "._" metadata files beside everything; none of them belongs on a server.
+const IGNORE = '._*\n**/._*\n.env*\n.DS_Store\n';
+
 const wanted = process.argv.slice(2);
 for (const name of wanted.length ? wanted : Object.keys(builds)) {
   if (!builds[name]) throw new Error(`unknown target ${name}`);
   await builds[name]();
+  if (name !== 'site') await writeFile(join(root, `dist/${name}/.vercelignore`), IGNORE);
   console.log(`built dist/${name}`);
 }
