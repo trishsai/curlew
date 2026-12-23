@@ -6,7 +6,7 @@ import { handwriting } from './shared/ink.js';
 import { bird, loading, notice } from './shared/loader.js';
 import { copy, popovers, segmented } from './shared/ui.js';
 import { cloudbreak } from './cloudbreak.js';
-import { story } from './story.js';
+import { OPEN, story } from './story.js';
 
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -41,7 +41,7 @@ requestAnimationFrame(() => {
   if (!turner) clasp.hidden = true;
 });
 story($('how'));
-cloudbreak({ hero: $('top'), story: $('how'), from: $('demo-steps') });
+cloudbreak({ hero: $('top'), story: $('how'), from: $('demo-steps'), open: OPEN });
 
 // ---------- the pause switch for ambient motion ----------
 function motionButton() {
@@ -59,13 +59,13 @@ const hero = $('top');
 const nav = document.querySelector('.nav');
 const ground = document.querySelector('.sky').appendChild(h('div', { class: 'calm' }));
 const ring = nav.querySelector('.nav-now i');
-const finish = $('finish');
+const see = $('see');
 let pending = false;
 function scrolled() {
   pending = false;
   // every layout read first, then the writes
   const lift = Math.min(1, Math.max(0, scrollY / (hero.offsetHeight * 0.85)));
-  const finishTop = finish.getBoundingClientRect().top;
+  const seeTop = see.getBoundingClientRect().top;
   const read = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
   if (lift < 1 || hero.dataset.lift !== '1') {
     hero.dataset.lift = String(lift);
@@ -73,7 +73,7 @@ function scrolled() {
     turner?.turn(motion.on ? lift : 0);
   }
   nav.classList.toggle('compact', scrollY > 260);
-  ground.style.opacity = Math.min(1, Math.max(0, (innerHeight - finishTop) / (innerHeight * 0.55))).toFixed(3);
+  ground.style.opacity = Math.min(1, Math.max(0, (innerHeight - seeTop) / (innerHeight * 0.55))).toFixed(3);
   // set on the one element that draws it, so the rest of the navigation is not restyled
   ring.style.setProperty('--read', read.toFixed(3));
 }
