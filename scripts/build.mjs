@@ -29,6 +29,13 @@ const builds = {
     await copy('app/public', 'dist/app');
     await copy('shared', 'dist/app/shared');
     await copy('app/vercel.json', 'dist/app/vercel.json');
+    // The hosted link: one function, plus the code it imports laid out the way the repository is.
+    await copy('app/hosted/index.js', 'dist/app/api/index.js');
+    await copy('app/hosted/package.json', 'dist/app/package.json');
+    await copy('app/hosted/package-lock.json', 'dist/app/package-lock.json');
+    for (const part of ['app/src/link', 'app/src/providers', 'app/src/http.mjs', 'app/src/errors.mjs', 'app/public/core', 'app/public/providers', 'studio/lib/auth.js', 'studio/lib/store.js']) {
+      await copy(part, `dist/app/api/_server/${part}`);
+    }
     // The hosted copy has no local bridge behind it, and says so to the page.
     for (const page of ['index.html', 'glasses.html']) {
       const file = join(root, 'dist/app', page);
@@ -46,9 +53,13 @@ const builds = {
   },
 };
 
+// External drives leave "._" metadata files beside everything; none of them belongs on a server.
+const IGNORE = '._*\n**/._*\n.env*\n.DS_Store\n';
+
 const wanted = process.argv.slice(2);
 for (const name of wanted.length ? wanted : Object.keys(builds)) {
   if (!builds[name]) throw new Error(`unknown target ${name}`);
   await builds[name]();
+  if (name !== 'site') await writeFile(join(root, `dist/${name}/.vercelignore`), IGNORE);
   console.log(`built dist/${name}`);
 }

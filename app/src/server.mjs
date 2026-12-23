@@ -2,7 +2,7 @@
 import { createServer } from 'node:http';
 import { findKey, getKey, saveKey } from './credentials.mjs';
 import { CurlewError } from './errors.mjs';
-import { describeProviders, handleAsk, parseJson, readBody, securityHeaders, sendError, sendJson, serveStatic } from './http.mjs';
+import { cancelOnClose, describeProviders, handleAsk, parseJson, readBody, securityHeaders, sendError, sendJson, serveStatic } from './http.mjs';
 import { providers as defaultProviders } from './providers/index.mjs';
 
 export function createApp({
@@ -31,7 +31,7 @@ export function createApp({
 
     if (method === 'POST' && pathname === '/api/ask') {
       const body = parseJson(await readBody(req));
-      const result = await handleAsk({ res, body, providers, env, keyFor, timeoutMs });
+      const result = await handleAsk({ body, providers, env, keyFor, timeoutMs, signal: cancelOnClose(res) });
       return result && sendJson(res, 200, result);
     }
 

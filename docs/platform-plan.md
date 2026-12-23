@@ -2,7 +2,7 @@
 
 ## What exists
 
-The local app simulates handwriting and replies. It has a glasses-sized web interface, a hardware adapter, a local API server and provider adapters. It has not connected to real glasses, phones or desktop clients. No native mobile or desktop apps are built yet.
+The app simulates handwriting and replies. It has a glasses-sized web interface, a hardware adapter, a local API server, provider adapters, device pairing (a relay on your computer or a hosted link for one owner) and a browser **Listen** view for phones and computers. It has not connected to real glasses, and has not been tried on a real phone. No native mobile or desktop apps are built.
 
 ## Recommended first path
 
@@ -33,7 +33,8 @@ The phone may provide network tethering without running our companion. The Meta 
 ## Milestones
 
 - [ ] Validate the current probe on actual glasses and band, including network and audio routing.
-- [ ] Build authenticated hosted or self-hosted API, rate limits and privacy controls. Threat-model and test isolation.
+- [x] Build authenticated hosted or self-hosted API, rate limits and privacy controls for one owner. Tested locally.
+- [ ] Independent security review, and isolation between users if it is ever shared.
 - [ ] Validate one provider and approved sign-in path with the user's own account.
 - [ ] Add responsive phone and desktop dashboard, then test on iOS, Android, macOS and Windows.
 - [ ] Decide whether native companions add value. Prototype only after checking SDK device support.

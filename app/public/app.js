@@ -8,9 +8,10 @@ import { mountAsk } from './views/ask.js';
 import { STATUS, h, icon } from './views/dom.js';
 
 const $ = (id) => document.getElementById(id);
-const TITLES = { ask: 'Ask', history: 'History', providers: 'Providers', device: 'Device', privacy: 'Privacy', simulator: 'Simulator', diagnostics: 'Diagnostics' };
+const TITLES = { ask: 'Ask', listen: 'Listen', history: 'History', providers: 'Providers', device: 'Device', privacy: 'Privacy', simulator: 'Simulator', diagnostics: 'Diagnostics' };
 // Loaded the first time they are opened.
 const LAZY = {
+  listen: () => import('./views/listen.js').then((m) => m.mountListen),
   history: () => import('./views/history.js').then((m) => m.mountHistory),
   providers: () => import('./views/providers.js').then((m) => m.mountProviders),
   device: () => import('./views/device.js').then((m) => m.mountDevice),
@@ -68,7 +69,7 @@ function renderChips() {
   $('provider-name').textContent = LABELS[provider];
   $('provider-chip').querySelector('.dot').className = `dot${p?.ready ? '' : ' off'}`;
   $('provider-chip').title = p?.ready ? `${PROVIDERS[provider].label} is ready` : `${PROVIDERS[provider].label} needs setup`;
-  $('device-name').textContent = client.mode === 'relay' ? 'Paired' : 'This device';
+  $('device-name').textContent = client.paired ? 'Paired' : 'This device';
 }
 
 $('provider-pop').addEventListener('pop:fill', () => {
@@ -89,7 +90,7 @@ $('provider-pop').addEventListener('pop:fill', () => {
 $('device-pop').addEventListener('pop:fill', () => {
   $('device-pop').replaceChildren(
     h('p', { class: 'pop-title' }, 'Input'),
-    h('div', { class: 'row' }, h('span', { class: 'grow' }, 'Keyboard and touch', h('small', {}, client.mode === 'relay' ? 'Paired with your computer' : 'On this device')), h('span', { class: 'tag ok' }, 'Active')),
+    h('div', { class: 'row' }, h('span', { class: 'grow' }, 'Keyboard and touch', h('small', {}, !client.paired ? 'On this device' : client.paired.url === location.origin && client.hostedLink ? 'Paired with your Curlew link' : 'Paired with your computer')), h('span', { class: 'tag ok' }, 'Active')),
     h('div', { class: 'row' }, h('span', { class: 'grow' }, 'Glasses and band', h('small', {}, 'Not connected from this page'))),
     h('a', { class: 'menu-item', href: '#/device', onclick: () => $('device-pop').hidePopover() }, 'Device settings'),
     h('a', { class: 'menu-item', href: '#/simulator', onclick: () => $('device-pop').hidePopover() }, 'Open the simulator'));

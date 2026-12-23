@@ -46,10 +46,22 @@ node scripts/build.mjs site && python3 -m http.server 8000 --directory dist/site
 
 ## How it works
 
-1. **Write** using the system handwriting composer on supported glasses.
-2. **Review** the committed text and explicitly confirm sending.
-3. **Ask** through a local server and a configured provider adapter.
-4. **Read or listen** to the short response.
+Audio first: the answer is meant to be heard.
+
+1. **Open** Curlew from the glasses app grid and wait for **Ready**.
+2. **Write** using the system handwriting composer with the Neural Band.
+3. **Review** the recognized text and explicitly confirm sending.
+4. **Ask** your configured provider, through your hosted link or your own computer.
+5. **Hear** a short answer: on the glasses, or on a paired phone or computer through whatever audio output it is using. The lens shows a paged copy.
+
+Other displays can plug into the same flow ([extension points](docs/architecture.md#extension-points)); none is integrated yet. [Setup](docs/setup.md) walks from zero to a first answer.
+
+| State | What |
+| --- | --- |
+| Implemented and simulated in a browser | Write, review, send, answer, read aloud, pairing, phone listening |
+| Documented by Meta | Composer text, arrows and Enter, Back, 600 × 600 display, one speech voice |
+| Not documented, not built | Double tap, band vibration, gesture or background launch, direct band pairing |
+| Verified on glasses or band | **Nothing yet** |
 
 The simulator supplies sample text and keyboard gestures. The app can suggest corrections from opt-in local history. It cannot retrain Meta’s handwriting recognizer.
 
@@ -91,8 +103,10 @@ Screenshots show the local simulator and website. They were not captured on phys
 | [shared/](shared/) | Design tokens, components and artwork used by all three |
 | [Design notes](docs/design.md) | Decisions and known limits |
 | [Deployment](docs/deployment.md) | Publishing, the owner password and rollback |
-| [app/](app/README.md) | Local app, simulator, server and provider adapters |
+| [app/](app/README.md) | App, simulator, local server, relay, hosted link and provider adapters |
+| [Setup](docs/setup.md) | Meta access, glasses, providers, pairing, audio, first question |
 | [Architecture](docs/architecture.md) | Components and security boundaries |
+| [Audio first plan](docs/audio-first.md) | Target workflow, audio routing and future displays |
 | [Platform plan](docs/platform-plan.md) | Glasses, phone, Mac and Windows roadmap |
 | [Capabilities](docs/capabilities.md) | Documented, tested and unknown behavior |
 | [Hardware validation](docs/hardware-validation.md) | Checklist for testing real devices |

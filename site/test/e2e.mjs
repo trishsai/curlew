@@ -48,6 +48,81 @@ const ready = async () => {
   await sleep(900);
 };
 
+// The screenshots keep their own proportions, start on the phone picture, and open full size.
+async function preview(width) {
+  await js(`document.getElementById('see').scrollIntoView({ behavior: 'instant' })`);
+  await sleep(500);
+  assert.equal(await js(`document.querySelector('#shot-tabs [aria-selected="true"]').dataset.value`), 'phone', `phone picture first at ${width}`);
+  for (const name of ['phone', 'glasses', 'desktop']) {
+    await click(`#shot-tabs [data-value="${name}"]`);
+    await until(`(() => { const i = document.getElementById('shot-img'); return i.complete && i.naturalWidth > 0 && i.src.includes('${name}'); })()`, name);
+    await sleep(450);
+    const fit = await js(`(() => { const i = document.getElementById('shot-img'); const box = i.getBoundingClientRect(); const cap = document.querySelector('#shot figcaption').getBoundingClientRect(); return { stretch: (i.offsetWidth / i.offsetHeight) / (i.naturalWidth / i.naturalHeight), off: Math.abs((box.left + box.right) / 2 - (cap.left + cap.right) / 2), gap: cap.top - box.bottom }; })()`);
+    assert.ok(Math.abs(fit.stretch - 1) < 0.01, `${name} keeps its proportions at ${width}: ${fit.stretch}`);
+    assert.ok(fit.off <= 1 && fit.gap >= 0 && fit.gap <= 24, `${name} caption is centred and close at ${width}: ${fit.off}, ${fit.gap}`);
+    if (width === 390) await shot(`phone-390-shot-${name}`);
+  }
+  await click('#shot-img');
+  await until(`document.getElementById('shot-dialog').open`, 'tapping the picture opens it');
+  await press('Escape');
+  await until(`!document.getElementById('shot-dialog').open`);
+  await click('#shot-zoom');
+  await until(`document.getElementById('shot-dialog').open`, 'the full-size view');
+  await sleep(300);
+  assert.equal(await js('document.activeElement.id'), 'shot-close', 'focus moves into the view');
+  assert.ok(await js(`document.getElementById('shot-full').getBoundingClientRect().width >= 900`), 'large enough to read, and pannable');
+  if (width === 390) await shot('phone-390-shot-full');
+  await press('Escape');
+  await until(`!document.getElementById('shot-dialog').open`);
+  assert.equal(await js('document.activeElement.id'), 'shot-zoom', 'and returns');
+}
+
+// The dock: four equal places on one baseline, centred, clear of the scene, and never doubled.
+const read = () => js(`(() => {
+  const rail = document.querySelector('.story-rail'); const r = rail.getBoundingClientRect();
+  const buttons = [...rail.querySelectorAll('button')].map((b) => b.getBoundingClientRect());
+  const labels = [...rail.querySelectorAll('span')].map((e) => e.getBoundingClientRect());
+  const current = [...rail.querySelectorAll('button')].findIndex((b) => b.getAttribute('aria-current') === 'true');
+  const scene = document.querySelectorAll('.scene')[current];
+  const low = Math.max(...[...scene.querySelectorAll('.scene-copy, .scene-art')].map((e) => e.getBoundingClientRect().bottom));
+  return { current, left: r.left, right: document.documentElement.clientWidth - r.right, top: r.top, shown: Number(getComputedStyle(rail).opacity), widths: buttons.map((b) => Math.round(b.width)), heights: buttons.map((b) => Math.round(b.height)), lines: labels.map((l) => Math.round(l.top)), text: labels.map((l) => Math.round(l.width)), low };
+})()`);
+async function dock(width, height) {
+  const g = await geometry();
+  assert.ok(g.live, `the story moves at ${width}x${height}`);
+  const at = (share) => g.top + g.travel * share;
+  for (let i = 0; i < 4; i++) {
+    await scrollTo(at(0.19 + 0.165 * (i + 0.62)));
+    const d = await read();
+    assert.equal(d.current, i, `move ${i + 1} at ${width}`);
+    assert.ok(d.shown > 0.99 && Math.abs(d.left - d.right) <= 1, `dock centred at ${width}: ${d.left} / ${d.right}`);
+    assert.ok(Math.max(...d.widths) - Math.min(...d.widths) <= 1, `equal places: ${d.widths}`);
+    assert.ok(d.heights.every((h) => h >= 44), `touch targets: ${d.heights}`);
+    assert.equal(new Set(d.lines).size, 1, `one baseline: ${d.lines}`);
+    assert.ok(d.text.every((w) => w > 16), `every label readable: ${d.text}`);
+    assert.ok(d.low <= d.top, `scene ${i + 1} clears the dock at ${width}x${height}: ${d.low} > ${d.top}`);
+    if (width === 390 || height === 568) await shot(`phone-${width}x${height}-move-${i + 1}`);
+  }
+  // rapid taps: the pearl goes straight to the last one asked for
+  await scrollTo(at(0.3));
+  for (const n of [4, 1, 3, 2, 4, 2]) { await js(`document.querySelector('.story-rail button:nth-child(${n})').click()`); await sleep(40); }
+  assert.equal((await read()).current, 1, 'the control shows the choice at once');
+  await sleep(90);
+  if (width === 390) await shot('phone-390-dock-midway');
+  await sleep(1300);
+  assert.equal((await read()).current, 1, 'and stays there when the page arrives');
+  // the way out, slow, fast and back: never a second set of labels, never the next section under the pool
+  for (const share of [0.82, 0.86, 0.9, 0.93, 0.96, 1, 0.93, 0.86, 1.02, 0.9]) {
+    await scrollTo(at(share));
+    const out = await js(`(() => { const t = document.getElementById('see-title').getBoundingClientRect(); const hit = t.top < innerHeight - 4 ? document.elementFromPoint(t.left + t.width / 2, Math.min(innerHeight - 2, t.top + t.height / 2)) : null; return { covered: Boolean(hit?.closest('.story')), flyer: document.querySelectorAll('.flyer.on').length, dock: Number(document.querySelector('.story-rail').style.getPropertyValue('--dock')), arrive: Number(document.getElementById('finish').style.getPropertyValue('--arrive')) }; })()`);
+    assert.equal(out.covered, false, `the next heading is clear at ${share} (${width}x${height})`);
+    assert.equal(out.flyer, 0, 'no travelling copy of the control on touch');
+    assert.ok(!(out.dock > 0.01 && out.arrive > 0.01), `dock and finish never together at ${share}`);
+    if (width === 390) await shot(`phone-390-out-${String(share).replace('.', '')}`);
+  }
+  await noOverflow(`story at ${width}`);
+}
+
 let failed = true;
 try {
   step('arrive');
@@ -147,8 +222,11 @@ try {
   await click('#meter-track a:nth-child(2)');
   await until(`document.querySelector('#road details[open]') !== null`);
   for (const [tabs, value] of [['#shot-tabs', 'phone'], ['#pv-tabs', 'claude'], ['#setup-tabs', 'glasses']]) {
+    // settle first: a smooth scroll still in flight moves the target out from under the pointer
+    await js(`document.querySelector('${tabs}').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+    await sleep(400);
     await click(`${tabs} [data-value="${value}"]`);
-    assert.equal(await js(`document.querySelector('${tabs} [data-value="${value}"]').getAttribute('aria-selected')`), 'true');
+    assert.equal(await js(`document.querySelector('${tabs} [data-value="${value}"]').getAttribute('aria-selected')`), 'true', `${tabs} ${value}`);
   }
   await until(`document.getElementById('shot-img').complete && document.getElementById('shot-img').naturalWidth > 0`, 'phone screenshot');
 
@@ -202,7 +280,23 @@ try {
     await scrollTo(0);
     const small = await js(`[...document.querySelectorAll('.nav .btn, .hero .btn, .progress-chip, .seg button, .road summary, .menu-item, .cta .btn')].filter((e) => e.checkVisibility()).map((e) => [e.textContent.trim().slice(0, 20) || e.getAttribute('aria-label'), Math.round(e.getBoundingClientRect().height)]).filter(([, h]) => h < 34)`);
     assert.deepEqual(small, [], `small touch targets at ${width}`);
+    await preview(width);
+    await dock(width, 780);
   }
+  step('a short phone: the story still clears its dock');
+  await size(320, 568, true);
+  await ready();
+  await dock(320, 568);
+  step('a phone on its side gets the plain cards');
+  await size(844, 390, true);
+  await ready();
+  assert.equal((await geometry()).live, false);
+  await noOverflow('landscape');
+  await js(`document.getElementById('how').scrollIntoView({ behavior: 'instant' })`);
+  await sleep(400);
+  await shot('landscape-story');
+  await size(430, 780, true);
+  await ready();
   await click('.nav-menu');
   await until(`document.getElementById('nav-pop').matches(':popover-open')`);
   await sleep(600);

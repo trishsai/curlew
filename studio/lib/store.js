@@ -36,12 +36,12 @@ export function fileStore(file) {
   };
 }
 
-export function blobStore(sdk = import('@vercel/blob')) {
+export function blobStore(sdk = import('@vercel/blob'), path = PATH) {
   return {
     /** `fresh` skips the CDN cache: the owner must see their latest write. */
     async read({ fresh = false } = {}) {
       const { get } = await sdk;
-      const result = await get(PATH, { access: 'private', useCache: !fresh });
+      const result = await get(path, { access: 'private', useCache: !fresh });
       if (!result?.stream) return null;
       // A compressed download is labelled with a weak ETag (W/"…"), which a conditional write refuses.
       return { data: JSON.parse(await new Response(result.stream).text()), etag: result.blob.etag.replace(/^W\//, '') };
@@ -49,7 +49,7 @@ export function blobStore(sdk = import('@vercel/blob')) {
     async write(data, etag) {
       const { put, BlobPreconditionFailedError } = await sdk;
       try {
-        const result = await put(PATH, JSON.stringify(data), {
+        const result = await put(path, JSON.stringify(data), {
           access: 'private', contentType: 'application/json', cacheControlMaxAge: 60,
           ...(etag ? { allowOverwrite: true, ifMatch: etag } : {}), // without an etag it may only create
         });

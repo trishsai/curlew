@@ -1,4 +1,4 @@
-# Curlew app (local prototype)
+# Curlew app
 
 Write a question, check it, send it, read or hear the answer. Glasses and band are **simulated**.
 
@@ -32,7 +32,7 @@ In the locally run app, **Providers › Continue with ChatGPT** signs in through
 
 ## Glasses or a second device
 
-`CURLEW_RELAY=1 npm start` starts a pairing relay. Put it behind your own HTTPS tunnel, set `CURLEW_PUBLIC_URL` to that address, and pair under **Device**. It has not been tried with real glasses.
+`CURLEW_RELAY=1 npm start` starts a pairing relay. Put it behind your own HTTPS tunnel, set `CURLEW_PUBLIC_URL` to that address, and pair under **Device**. The hosted copy can do the same for one owner without a tunnel ([deployment](../docs/deployment.md#the-hosted-link)). A paired phone or computer can open **Listen** to hear answers asked on the glasses. Neither has been tried with real glasses; see [setup](../docs/setup.md).
 
 ## API keys (optional, billed by the provider)
 
@@ -78,6 +78,8 @@ npm run e2e    # full flow in headless Chrome
 | --- | --- |
 | `public/core/` | Question lifecycle, history and corrections, paging (no DOM) |
 | `public/adapters/` | Hardware contract, Meta web app adapter, simulator |
+| `public/outputs/` | Display interface |
+| `src/link/`, `hosted/` | Pairing and delivery rules; the hosted link |
 | `src/` | Local server, key lookup, providers |
 | `probe/` | Static page for measuring real glasses |
 | `test/` | Tests |
