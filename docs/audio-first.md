@@ -11,13 +11,23 @@ A double tap to launch Curlew, custom band vibration, direct band pairing to a p
 
 ## Current implementation
 
-The app has a simulator, a glasses view, text input adapter, speech synthesis controls, provider adapters and a development pairing relay. Hardware behavior and audio output have not been verified on the actual glasses or band. The relay is a development tool. A public deployment needs authenticated sessions, durable isolated storage, quotas, secret management and a privacy review. The current hosted preview is not a production wearable service.
+| Piece | State |
+| --- | --- |
+| Open, readiness line, composer field, review, send, short answer | Built, simulated in a browser |
+| Speech on the glasses, with blocked, failed and unavailable handling | Built, speech calls stubbed in tests |
+| Phone, Mac or Windows **Listen** view that speaks answers asked on another device | Built and tested end to end with simulated replies |
+| Pairing, revocation, expiry, replay protection, limits | Built and unit tested ([architecture](architecture.md#delivery-paths)) |
+| Hosted link for one owner, or relay on your computer | Built. Not tried with real glasses |
+| Real provider answers | Adapters tested against fake responses only |
+| Glasses, band, gestures, glasses audio, AirPods playback | **Not verified** |
+
+[Setup](setup.md) walks through the whole path.
 
 ## Audio and future displays
 
 Use the operating system's default audio route for phone playback. Browser selection of a specific output is limited by browser support and permissions. Speech on glasses and speech on a phone are separate output paths. Test with AirPods paired to the phone and separately with any supported glasses audio route.
 
-Keep a display output interface that accepts short text and optional paging. Future LCD glasses can be supported through a documented vendor SDK or web runtime after checking device support. Keep audio as the first release and record each display integration as planned until verified.
+The display output interface (`public/outputs/lens.js`) accepts short text and pages it. Future LCD glasses can be supported through a documented vendor SDK or web runtime after checking device support. Keep audio as the first release and record each display integration as planned until verified.
 
 ## Hardware validation
 

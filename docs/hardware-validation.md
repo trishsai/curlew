@@ -24,13 +24,42 @@ Nothing below has been done. Record results in a copy of this file with the date
 | 9 | **Storage**, close the app, reopen, **Storage** again | previous value shown | |
 | 10 | Switch away while speaking | unknown; note events and audio | |
 
-## Then, with the app (needs the hosting work in [architecture](architecture.md#not-built-needed-before-glasses-can-use-it))
+## Then, with the app
 
-- [ ] `fetch` to your own HTTPS endpoint over Wi-Fi and over phone tether
-- [ ] `change` alone is enough to reach the review screen; adjust `public/adapters/webapp.js` if not
+Follow [setup](setup.md) with **Simulated** replies first, so failures cost nothing. Note pass, fail or what happened.
+
+### Open and write
+- [ ] Curlew installs with **Connect Web App** and opens from the app grid
+- [ ] The readiness line appears and is legible indoors and outdoors
 - [ ] Every control is reachable with arrows and Enter only
+- [ ] The system composer opens from the text field; `change` alone reaches the review screen (if not, adjust `public/adapters/webapp.js`)
 - [ ] Back from review, sending and reply returns to the start and cancels
-- [ ] Text is readable indoors and outdoors; long answers page correctly
-- [ ] Read aloud is audible and stoppable
+- [ ] Long answers page correctly
+
+### Connect
+- [ ] `fetch` to the hosted link works over Wi-Fi
+- [ ] And over phone tether
+- [ ] **Connect AI**: the pairing code can be entered with handwriting
+- [ ] The pairing survives closing and reopening the app
+- [ ] Revoking the glasses from the phone returns them to the pairing screen
+- [ ] Airplane mode shows a clear error and keeps the question; **Try again** recovers
+
+### Hear it on the glasses
+- [ ] The answer plays by itself after **Send** (if it says blocked, does **Play** work?)
+- [ ] **Stop** and **Replay** work; **Voice off** stays off after reopening
+- [ ] Speech continues, or not, when the display sleeps
+- [ ] With headphones paired to the glasses, where does the sound go?
+
+### Hear it on the phone
+Record phone model, OS and browser.
+- [ ] **Start listening** says “Listening.”
+- [ ] A question sent from the glasses arrives and is spoken, with seconds from Send to speech
+- [ ] With AirPods selected on the phone, it plays in the AirPods
+- [ ] Removing an AirPod or disconnecting mid-answer: what happens, and does **Play** recover?
+- [ ] An incoming call or music playing: what happens?
+- [ ] Phone locked, then unlocked: does listening resume?
+- [ ] Glasses and phone speaking together: is one voice enough (**Voice off**)?
+
+### Quality
 - [ ] 20 handwritten questions: how many need no edit (target 80%), and median time to answer (target under 15 s)
-- [ ] Airplane mode shows a clear error and keeps the question
+- [ ] One real provider question, after setting a spending limit
