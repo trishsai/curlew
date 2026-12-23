@@ -1,3 +1,4 @@
+import { watchOutput } from '../adapters/adapter.js';
 import { createKeyboardAdapter } from '../adapters/keyboard.js';
 import { MAX_PROMPT } from '../core/limits.js';
 import { createSession } from '../core/session.js';
@@ -6,6 +7,7 @@ import { PROVIDERS } from '../providers/info.js';
 import { motion } from '../../shared/fx.js';
 import { liquid } from '../../shared/liquid.js';
 import { copy } from '../../shared/ui.js';
+import { PLAYER } from './dom.js';
 
 const $ = (id) => document.getElementById(id);
 const FIXABLE = ['no_key', 'auth', 'auth_expired', 'ollama_down', 'no_model', 'unavailable', 'unpaired'];
@@ -118,7 +120,7 @@ export function mountAsk(ctx) {
     }
     if (state.name === 'reply' && changed) {
       write($('answer'), state.answer);
-      $('meta').textContent = state.provider === 'mock' ? 'Simulated reply, not AI' : `${label(state.provider)} · ${state.model}${state.truncated ? ' · cut short' : ''}`;
+      $('meta').textContent = `${state.provider === 'mock' ? 'Simulated reply, not AI' : `${label(state.provider)} · ${state.model}${state.truncated ? ' · cut short' : ''}`}${state.delivered ? ' · also sent to your listening device' : ''}`;
       $('speak').disabled = !player.available;
       record(state);
     }
@@ -143,10 +145,10 @@ export function mountAsk(ctx) {
 
   function renderPlayer(state) {
     $('player').classList.toggle('speaking', state === 'speaking');
-    const [name, glyph] = { idle: ['Read aloud', 'play'], speaking: ['Stop', 'stop'], done: ['Replay', 'replay'], error: ['Read aloud', 'play'] }[state];
-    $('speak').setAttribute('aria-label', name);
-    $('speak').querySelector('use').setAttribute('href', `#i-${glyph}`);
-    $('player-label').textContent = state === 'speaking' ? 'Speaking' : state === 'error' ? 'This device could not read it aloud' : name;
+    const view = PLAYER[state];
+    $('speak').setAttribute('aria-label', view.name);
+    $('speak').querySelector('use').setAttribute('href', `#i-${view.icon}`);
+    $('player-label').textContent = view.label;
     if (!player.available) $('player-label').textContent = 'Read aloud isn’t available in this browser';
   }
 
@@ -197,6 +199,7 @@ export function mountAsk(ctx) {
   for (const button of view.querySelectorAll('[data-discard]')) button.addEventListener('click', discard);
   view.addEventListener('keydown', (e) => { if (e.key === 'Escape' && session.state.name === 'sending') session.revise(); });
   addEventListener('pagehide', () => player.stop());
+  watchOutput(() => player.interrupt());
   composerState();
   renderPlayer('idle');
 

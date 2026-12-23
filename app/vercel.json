@@ -2,7 +2,10 @@
   "framework": null,
   "buildCommand": null,
   "outputDirectory": ".",
-  "rewrites": [{ "source": "/glasses", "destination": "/glasses.html" }],
+  "rewrites": [
+    { "source": "/glasses", "destination": "/glasses.html" },
+    { "source": "/api/(.*)", "destination": "/api" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
