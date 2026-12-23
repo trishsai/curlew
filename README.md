@@ -93,6 +93,7 @@ Screenshots show the local simulator and website. They were not captured on phys
 | [Deployment](docs/deployment.md) | Publishing, the owner password and rollback |
 | [app/](app/README.md) | Local app, simulator, server and provider adapters |
 | [Architecture](docs/architecture.md) | Components and security boundaries |
+| [Audio first plan](docs/audio-first.md) | Target workflow, audio routing and future displays |
 | [Platform plan](docs/platform-plan.md) | Glasses, phone, Mac and Windows roadmap |
 | [Capabilities](docs/capabilities.md) | Documented, tested and unknown behavior |
 | [Hardware validation](docs/hardware-validation.md) | Checklist for testing real devices |
