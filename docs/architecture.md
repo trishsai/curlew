@@ -31,7 +31,7 @@ The static app works with none of the three services: simulated replies run in t
 
 `src/link/core.mjs` is the whole permission model and is shared by the relay and the hosted link:
 
-- **Pairing:** an 8-digit single-use code, five minutes, five wrong guesses lock it.
+- **Pairing:** an 8-digit single-use code, five minutes, five wrong guesses lock it. On the hosted link each server instance keeps its own count, so that limit is not global.
 - **Devices:** at most 8, 30 days each, revocable. Each has its own secret.
 - **Requests:** HMAC over method, path, time, nonce and body hash; two-minute clock window; replays refused.
 - **What a device may do:** list providers, ask a confirmed question, listen. Never keys, never other devices.
