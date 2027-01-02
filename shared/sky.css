@@ -24,6 +24,8 @@
 }
 @keyframes drift { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.09) translate(-1.6%, -1.2%); } }
 
+:root[data-rest] .sky::before { animation-play-state: paused; }
+
 @media (prefers-reduced-motion: reduce) { .sky::before { animation: none; translate: none; } }
 @media (forced-colors: active) { .sky { display: none; } }
 :root[data-motion="off"] .sky::before { animation-play-state: paused; }

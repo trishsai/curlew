@@ -200,7 +200,8 @@ export function cloudbreak({ hero, story, from, open }) {
 
   function frame(now) {
     raf = 0;
-    began ||= now;
+    const clock = motion.time(now);
+    began ||= clock;
     const live = motion.on && story.classList.contains('live') && !document.hidden;
     const vh = innerHeight;
     const storyTop = story.getBoundingClientRect().top + scrollY;
@@ -219,7 +220,7 @@ export function cloudbreak({ hero, story, from, open }) {
       if (before) pace = pace * 0.9 + Math.min(now - before, 100) * 0.1;
       before = now;
       if (pace > 30 && quality > 0.5) { quality *= 0.7; pace = 16; }
-      draw(p, (now - began) / 1000, night(), quality);
+      draw(p, (clock - began) / 1000, night(), quality);
     } else before = 0;
     const held = covering ? ramp(p, 0.27, 0.42) * (1 - ramp(p, 0.62, 0.74)) : 0;
     mark.style.opacity = held.toFixed(3);
@@ -260,15 +261,16 @@ export function cloudbreak({ hero, story, from, open }) {
         : [...rail.querySelectorAll('button')].findIndex((x) => x.getAttribute('aria-current') === 'true');
       chips.forEach((chip, i) => chip.classList.toggle('on', i === chosen));
     }
-    // With a mouse the cloud keeps breathing while it is on screen. On touch it is drawn only as you
+    // With a mouse the cloud keeps breathing while it is on screen and someone is there. On touch it is drawn only as you
     // scroll, which leaves the frame budget to the scrolling itself.
-    if (shown !== target || (covering && !touch.matches)) raf = requestAnimationFrame(frame);
+    if (shown !== target || (covering && !touch.matches && !motion.resting)) raf = requestAnimationFrame(frame);
     else before = 0;
   }
   const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
   addEventListener('scroll', wake, { passive: true });
   addEventListener('resize', wake);
   document.addEventListener('curlew:motion', wake);
+  document.addEventListener('curlew:rest', wake);
   document.addEventListener('visibilitychange', wake);
   canvas.addEventListener('webglcontextlost', () => canvas.classList.remove('on'));
   wake();

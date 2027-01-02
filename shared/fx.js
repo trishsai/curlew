@@ -22,6 +22,32 @@ export const motion = {
 if (paused) document.documentElement.dataset.motion = 'off';
 calm.addEventListener('change', announce);
 
+// Ambient motion also rests once nothing has happened for a few seconds, and carries on from the same
+// place at the next sign of life, so a page left open costs the processor next to nothing.
+const REST_AFTER = 5000;
+let restTimer = 0;
+let restedAt = 0; // when the current rest began
+let rested = 0; // time spent resting so far
+motion.resting = false;
+/** The clock ambient motion is drawn from. It stands still during a rest, so nothing jumps afterwards. */
+motion.time = (now = performance.now()) => (motion.resting ? restedAt : now) - rested;
+function setResting(value) {
+  if (value === motion.resting) return;
+  if (value) restedAt = performance.now();
+  else rested += performance.now() - restedAt;
+  motion.resting = value;
+  document.documentElement.toggleAttribute('data-rest', value);
+  document.dispatchEvent(new Event('curlew:rest'));
+}
+function stir() {
+  setResting(false);
+  clearTimeout(restTimer);
+  restTimer = setTimeout(() => setResting(true), REST_AFTER);
+}
+for (const type of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'scroll', 'touchstart', 'focusin', 'resize']) addEventListener(type, stir, { passive: true, capture: true });
+document.addEventListener('visibilitychange', stir);
+stir();
+
 /** Runs `work` once per frame with the newest event, however fast the mouse reports. */
 function perFrame(work) {
   let latest = null;

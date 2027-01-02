@@ -167,11 +167,12 @@ export function mountClasp(canvas, { sky = 'shared/sky/blue-hour.webp' } = {}) {
   let turned = { yaw: 0.52, pitch: -0.42 }; // the resting three-quarter view
   const rest = { ...turned };
   const pose = { yaw: turned.yaw, pitch: turned.pitch, wake: 0, lookX: 0, lookY: 0 };
-  const springs = Object.fromEntries(Object.keys(pose).map((k) => [k, spring((v) => { pose[k] = v; if (!motion.on) draw(0); }, { stiffness: 60, damping: 13, value: pose[k] })]));
+  const springs = Object.fromEntries(Object.keys(pose).map((k) => [k, spring((v) => { pose[k] = v; if (!motion.on || motion.resting) draw(); }, { stiffness: 60, damping: 13, value: pose[k] })]));
 
   let scrolled = 0; // extra turn from scrolling the page
 
-  function draw(time) {
+  function draw() {
+    const time = motion.time();
     const scale = Math.min(devicePixelRatio || 1, 1.6);
     const w = Math.round(canvas.clientWidth * scale);
     const h = Math.round(canvas.clientHeight * scale);
@@ -186,13 +187,13 @@ export function mountClasp(canvas, { sky = 'shared/sky/blue-hour.webp' } = {}) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     canvas.dataset.drawn = '1';
   }
-  const loop = (time) => { raf = 0; draw(time); play(); };
-  const play = () => { if (!raf && visible && !document.hidden && motion.on) raf = requestAnimationFrame(loop); };
-  const refresh = () => { if (motion.on) play(); else draw(0); };
+  const loop = () => { raf = 0; draw(); play(); };
+  const play = () => { if (!raf && visible && !document.hidden && motion.on && !motion.resting) raf = requestAnimationFrame(loop); };
+  const refresh = () => { if (motion.on && !motion.resting) play(); else draw(); };
   const turnWithScroll = (value) => {
     if (value === scrolled || calm.matches) return;
     scrolled = value;
-    if (!motion.on && visible) draw(0);
+    if (!motion.on && visible) draw();
   };
 
   const image = new Image();
@@ -207,6 +208,7 @@ export function mountClasp(canvas, { sky = 'shared/sky/blue-hour.webp' } = {}) {
   new ResizeObserver(refresh).observe(canvas);
   document.addEventListener('visibilitychange', play);
   document.addEventListener('curlew:motion', refresh);
+  document.addEventListener('curlew:rest', play);
 
   const aim = (values) => { for (const [k, v] of Object.entries(values)) springs[k][calm.matches ? 'jump' : 'set'](v); };
   const within = (v) => Math.max(-1, Math.min(1, v));
